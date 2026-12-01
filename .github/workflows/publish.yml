@@ -1,0 +1,51 @@
+name: Publish signed marketplace
+
+# Every merge to main publishes a signed snapshot to the `release` branch,
+# which is the only branch Bonsai reads. The signing key lives in the
+# `release-signing` environment, which only main may use.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release-signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node tools/validate.mjs --fix
+      # run_number rises on every run of this workflow, so each publish
+      # carries a higher sequence than the last.
+      - run: node tools/publish-index.mjs --sequence "${{ github.run_number }}"
+      - run: node tools/sign.mjs
+        env:
+          MARKETPLACE_SIGNING_KEY: ${{ secrets.MARKETPLACE_SIGNING_KEY }}
+      - run: node tools/sign.mjs --verify
+      - name: Push the signed snapshot to release
+        run: |
+          set -euo pipefail
+          git config user.name "bonsai-marketplace-publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f marketplace.index.json marketplace.index.sig
+          tree=$(git write-tree)
+          if git fetch -q origin release 2>/dev/null; then
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          else
+            parent=()
+          fi
+          commit=$(git commit-tree "$tree" "${parent[@]}" -p "$GITHUB_SHA" \
+            -m "Publish ${GITHUB_SHA::12} (sequence ${{ github.run_number }})")
+          git push origin "$commit:refs/heads/release"
