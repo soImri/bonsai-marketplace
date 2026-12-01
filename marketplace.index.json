@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-01T20:48:47.337Z",
+  "generatedAt": "2026-12-01T20:49:52.900Z",
   "categories": [
     {
       "id": "work",
@@ -22,6 +22,6 @@
   ],
   "skills": [],
   "plugins": [],
-  "sequence": 1,
+  "sequence": 2,
   "yanked": []
 }
