@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "bonsai-marketplace",
+  "description": "Skills and apps for Bonsai, made by YakLabs.",
+  "generatedAt": "2026-12-01T20:48:47.337Z",
+  "categories": [
+    {
+      "id": "work",
+      "label": "Work",
+      "description": "Skills and apps for everyday knowledge work."
+    },
+    {
+      "id": "create",
+      "label": "Create",
+      "description": "Make decks, sites, images and recaps."
+    },
+    {
+      "id": "fun",
+      "label": "Just for fun",
+      "description": "Seasonal and playful things to try."
+    }
+  ],
+  "skills": [],
+  "plugins": [],
+  "sequence": 1,
+  "yanked": []
+}
