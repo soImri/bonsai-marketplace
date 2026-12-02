@@ -25,5 +25,10 @@
       "category": "fun"
     }
   ],
-  "plugins": []
+  "plugins": [
+    {
+      "path": "package-tracker",
+      "category": "fun"
+    }
+  ]
 }

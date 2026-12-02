@@ -1,0 +1,209 @@
+{
+  "protocol": "kay.plugin.v1",
+  "id": "com.yaklabs.package-tracker",
+  "namespace": "package-tracker",
+  "displayName": "Package tracker",
+  "description": "Every package you are waiting for, read only from your shipping emails in Gmail or Outlook: one card per order with the item, store, carrier, latest status, expected arrival and tracking link, and a red flag on anything not expected by Christmas Eve. Refreshes every morning at 7:00 and on demand. Read-only: it never sends, archives, labels or replies, and never visits store or carrier websites.",
+  "version": "0.1.0",
+  "icon": "./assets/icon.svg",
+  "compatibility": {
+    "sdk": ">=0.55.22 <1.0.0"
+  },
+  "storage": {
+    "dataDir": {
+      "enabled": true,
+      "ownerTarget": "kay.app"
+    }
+  },
+  "targets": {
+    "kay": {
+      "agent": {
+        "entrypoint": {
+          "module": "./src/kay-agent.ts",
+          "export": "activate"
+        },
+        "contributes": {
+          "skills": [
+            {
+              "localId": "packages",
+              "displayName": "Where are my packages",
+              "description": "Answer 'where are my packages?', 'what am I waiting for?', 'will my order arrive before Christmas?' from the person's shipping emails, read-only. Load when someone asks about deliveries, orders, parcels or tracking.",
+              "path": "./skills/packages/SKILL.md"
+            }
+          ]
+        }
+      },
+      "app": {
+        "entrypoint": {
+          "module": "./src/kay-app.ts",
+          "export": "activate"
+        },
+        "contributes": {
+          "endpoints": [
+            {
+              "localId": "board",
+              "displayName": "Read the package board (last scan of your shipping emails)",
+              "requestSchema": {
+                "type": "object",
+                "properties": {
+                  "nonce": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseSchema": {
+                "type": "object"
+              }
+            },
+            {
+              "localId": "refresh",
+              "displayName": "Read your shipping emails again and rebuild the board (read-only)",
+              "requestSchema": {
+                "type": "object",
+                "properties": {
+                  "nonce": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseSchema": {
+                "type": "object"
+              }
+            },
+            {
+              "localId": "settings",
+              "displayName": "Choose which extra mail accounts to scan",
+              "requestSchema": {
+                "type": "object",
+                "properties": {
+                  "extraAccounts": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 254
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseSchema": {
+                "type": "object"
+              }
+            }
+          ]
+        }
+      },
+      "ui": {
+        "contributes": {
+          "railEntries": [
+            {
+              "id": "packages",
+              "title": "Packages",
+              "icon": "./assets/rail.svg",
+              "page": "package-tracker.page",
+              "order": 49
+            }
+          ],
+          "pages": [
+            {
+              "id": "package-tracker.page"
+            }
+          ],
+          "apps": [
+            {
+              "localId": "page",
+              "displayName": "Packages",
+              "description": "One card per order from your shipping emails: item, store, carrier, latest status from email, expected arrival, tracking link and the email it came from. Anything not expected by Dec 24 is flagged at the top; delivered orders fold away.",
+              "icon": "./assets/rail.svg",
+              "runtime": "kay.react-app.v1",
+              "sdk": {
+                "range": "^1.48.0"
+              },
+              "entrypoint": {
+                "module": "./ui.tsx",
+                "export": "PackageTrackerApp"
+              },
+              "assets": [
+                "./assets/rail.svg"
+              ],
+              "capabilities": {
+                "endpoints": [
+                  "board",
+                  "refresh",
+                  "settings"
+                ],
+                "host": [
+                  "navigation.open-external"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "permissions": {
+    "byTarget": {
+      "kay.app": {
+        "endpoints": [
+          {
+            "endpoint": "board",
+            "operations": [
+              "register"
+            ]
+          },
+          {
+            "endpoint": "refresh",
+            "operations": [
+              "register"
+            ]
+          },
+          {
+            "endpoint": "settings",
+            "operations": [
+              "register"
+            ]
+          }
+        ],
+        "storage": [
+          {
+            "kind": "dataDir",
+            "operations": [
+              "open",
+              "read",
+              "write"
+            ]
+          }
+        ]
+      },
+      "kay.ui": {
+        "endpoints": [
+          {
+            "endpoint": "board",
+            "operations": [
+              "invoke"
+            ]
+          },
+          {
+            "endpoint": "refresh",
+            "operations": [
+              "invoke"
+            ]
+          },
+          {
+            "endpoint": "settings",
+            "operations": [
+              "invoke"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
