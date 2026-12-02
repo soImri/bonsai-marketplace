@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-02T15:51:22.670Z",
+  "generatedAt": "2026-12-02T16:43:37.563Z",
   "categories": [
     {
       "id": "work",
@@ -24,19 +24,19 @@
     {
       "path": "bookings-to-calendar",
       "name": "bookings-to-calendar",
-      "description": "Scan someone's recent email for flights, trains, hotels, rental cars, restaurant reservations, event tickets and appointments, then put them on their calendar after they approve one list: one event per flight leg with the right time zones, confirmation number, address and email link, plus clearly marked HOLD events for proposed or unpaid times. Works with Gmail or Outlook mail and Google or Outlook calendars, finds duplicates first, never invites anyone and never replies. Use when someone says 'put my trips on my calendar', 'add my bookings', 'what is booked for the holidays' or 'check my email for travel'. Not for scheduling a new meeting, answering invitations, or reading a calendar.",
+      "description": "Scan someone's recent email for flights, trains, hotels, rental cars, restaurant reservations, event tickets and appointments, then put them on their calendar after they approve one list: one event per flight leg with the right time zones, confirmation number, address and email link, plus clearly marked HOLD events for proposed or unpaid times. Works with Gmail or Outlook mail and Google or Outlook calendars, finds duplicates first, never invites anyone and never replies. Can also keep the calendar current with a daily run the person switches on. Use when someone says 'put my trips on my calendar', 'add my bookings', 'what is booked for the holidays', 'check my email for travel' or 'do this every morning'. Not for scheduling a new meeting, answering invitations, or reading a calendar.",
       "category": "work",
-      "version": "0.1.0",
-      "commit": "fe4a445f9293c76dba475b3cfe6ef897077b06bb",
+      "version": "0.2.0",
+      "commit": "19da1e1bec9948eb5e0756a259b7603b6485e6f8",
       "creator": "Seb",
       "contributors": [
         "Seb"
       ],
       "metadata": {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "kay-model-tier": "medium"
       },
-      "digest": "sha256:fc18c68376dc40f85a6fee54fb21b1b5a13e16eaa4e75e1e3b36c6722b7f2d99"
+      "digest": "sha256:2429aa6e0516c61846d58c2cde6c54076b5b0244b462a91e41d39a125319f036"
     },
     {
       "path": "year-in-review",
@@ -79,6 +79,6 @@
       "digest": "sha256:cbd7a32cc014e28b300757bafbe06f8df19a2dda36c97172aca832e8a71c0add"
     }
   ],
-  "sequence": 13,
+  "sequence": 14,
   "yanked": []
 }
