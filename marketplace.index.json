@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-02T15:51:05.607Z",
+  "generatedAt": "2026-12-02T15:51:22.670Z",
   "categories": [
     {
       "id": "work",
@@ -56,7 +56,29 @@
       "digest": "sha256:b9ead22e39ea474d2f41ffd189754829b6b07a835fdd8e28b965927d474a3ec9"
     }
   ],
-  "plugins": [],
-  "sequence": 12,
+  "plugins": [
+    {
+      "path": "package-tracker",
+      "id": "com.yaklabs.package-tracker",
+      "displayName": "Package tracker",
+      "description": "Every package you are waiting for, read only from your shipping emails in Gmail or Outlook: one card per order with the item, store, carrier, latest status, expected arrival and tracking link, and a red flag on anything not expected by Christmas Eve. Refreshes every morning at 7:00 and on demand. Read-only: it never sends, archives, labels or replies, and never visits store or carrier websites.",
+      "category": "fun",
+      "version": "0.1.0",
+      "sdk": ">=0.55.22 <1.0.0",
+      "targets": [
+        "agent",
+        "app",
+        "ui"
+      ],
+      "commit": "a1d4c25a6a2fcef54b9b900d79d5ac1b74547c24",
+      "creator": "Seb",
+      "contributors": [
+        "Seb"
+      ],
+      "metadata": {},
+      "digest": "sha256:cbd7a32cc014e28b300757bafbe06f8df19a2dda36c97172aca832e8a71c0add"
+    }
+  ],
+  "sequence": 13,
   "yanked": []
 }
