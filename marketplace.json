@@ -23,6 +23,10 @@
     {
       "path": "year-in-review",
       "category": "fun"
+    },
+    {
+      "path": "bookings-to-calendar",
+      "category": "work"
     }
   ],
   "plugins": []
