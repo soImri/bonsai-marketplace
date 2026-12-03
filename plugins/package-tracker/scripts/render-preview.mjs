@@ -10,8 +10,8 @@ const board = JSON.parse(readFileSync(boardFile, "utf8"));
 const answer = { state: "ready", board, refreshing: false, lastError: null, settings: { extraAccounts: [] } };
 const page = await openPage(async () => answer);
 if (flags.includes("--open-folds")) {
-  for (const label of ["Probably arrived", "Delivered"]) {
-    const btn = page.q(".pt-fold-head").find((b) => b.textContent.includes(label));
+  for (const label of ["Show"]) {
+    const btn = page.q(".pt-section-head button").find((b) => b.textContent.startsWith(label));
     if (btn) { await page.window.__harness.act(async () => { btn.click(); }); await page.settle(); }
   }
 }
