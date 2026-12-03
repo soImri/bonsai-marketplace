@@ -32,3 +32,8 @@ export function useKayAppNavigation() {
   const h = harness();
   return { openSession: () => {}, openUrl: async (url, target) => { h.opened.push({ url, target }); return { ok: true }; } };
 }
+
+export function useBonsaiReferenceOpener() {
+  const h = harness();
+  return async (uri) => { h.opened.push({ reference: uri }); };
+}
