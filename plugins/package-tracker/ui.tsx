@@ -17,7 +17,7 @@
  * light fallbacks.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useBonsaiEndpointInvoker, useKayAppNavigation, usePluginEndpoint } from "@bonsai/plugin-ui-sdk";
+import { useBonsaiEndpointInvoker, useBonsaiReferenceOpener, useKayAppNavigation, usePluginEndpoint } from "@bonsai/plugin-ui-sdk";
 
 type Status = "ordered" | "shipped" | "out_for_delivery" | "delivered" | "delayed";
 type Flag = "late" | "at-risk" | "ok" | "unknown" | null;
@@ -89,6 +89,15 @@ function useOpener(): Opener | null {
   }, [nav]);
 }
 
+type RefOpener = (uri: string) => void;
+
+/** Opens a mail address (gmail://@account/messages/<id>) inside Bonsai, under the account it came from. */
+function useRefOpener(): RefOpener | null {
+  let open: ((uri: string) => void | Promise<void>) | null = null;
+  try { open = useBonsaiReferenceOpener(); } catch { open = null; }
+  return useMemo(() => (open ? (uri: string) => { void open!(uri); } : null), [open]);
+}
+
 function Thumb({ card, size }: { card: Card; size: "lg" | "sm" }) {
   const [broken, setBroken] = useState(false);
   const label = (card.store ?? card.carrier ?? "?").trim();
@@ -120,12 +129,16 @@ function Progress({ status }: { status: Status }) {
 }
 
 function Actions({ card, open }: { card: Card; open: Opener | null }) {
+  const openRef = useRefOpener();
   const latest = card.emails[0];
-  if (!open) return null;
+  // The email opens in Bonsai under its own account; a Gmail web link would land on whichever
+  // Google account the browser signed in first. The web link is only the fallback.
+  const openEmail = latest && openRef && /^(gmail|outlook):\/\//.test(latest.uri) ? () => openRef(latest.uri)
+    : latest?.webLink && open ? () => open(latest.webLink!) : null;
   return (
     <span className="pt-actions-inline">
-      {card.trackingUrl ? <button type="button" className="pt-link" onClick={() => open(card.trackingUrl!)}>Track</button> : null}
-      {latest?.webLink ? <button type="button" className="pt-link" onClick={() => open(latest.webLink!)}>Email</button> : null}
+      {card.trackingUrl && open ? <button type="button" className="pt-link" onClick={() => open(card.trackingUrl!)}>Track</button> : null}
+      {openEmail ? <button type="button" className="pt-link" onClick={openEmail}>Email</button> : null}
     </span>
   );
 }

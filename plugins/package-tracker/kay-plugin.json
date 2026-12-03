@@ -123,7 +123,7 @@
               "icon": "./assets/rail.svg",
               "runtime": "kay.react-app.v1",
               "sdk": {
-                "range": "^1.48.0"
+                "range": "^1.49.0"
               },
               "entrypoint": {
                 "module": "./ui.tsx",
@@ -139,7 +139,8 @@
                   "settings"
                 ],
                 "host": [
-                  "navigation.open-external"
+                  "navigation.open-external",
+                  "references.open"
                 ]
               }
             }

@@ -37,6 +37,15 @@ test("Track opens the carrier page in the browser, only on click", async () => {
   await page.close();
 });
 
+test("Email opens the message in Bonsai under the account it came from", async () => {
+  const board = boardFrom("2026-12-01", F.SHOPIFY_SHIPPED);
+  const page = await openPage(async () => ready(board));
+  await page.click("Email");
+  assert.equal(page.opened.length, 1);
+  assert.match(page.opened[0].reference, /^gmail:\/\//);
+  await page.close();
+});
+
 test("first open with no board reads mail once, then shows it", async () => {
   const board = boardFrom("2026-12-01", F.INJECTION);
   let refreshed = 0;
