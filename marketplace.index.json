@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-02T16:43:37.563Z",
+  "generatedAt": "2026-12-03T20:54:42.069Z",
   "categories": [
     {
       "id": "work",
@@ -70,15 +70,16 @@
         "app",
         "ui"
       ],
-      "commit": "a1d4c25a6a2fcef54b9b900d79d5ac1b74547c24",
+      "commit": "6ecb2ff049eb616aaedd7b2eabe40c1894f2a9f3",
       "creator": "Seb",
       "contributors": [
-        "Seb"
+        "Seb",
+        "sebyak"
       ],
       "metadata": {},
-      "digest": "sha256:cbd7a32cc014e28b300757bafbe06f8df19a2dda36c97172aca832e8a71c0add"
+      "digest": "sha256:8746b854a3eddc610e16507cf54bec9b61c7f0667dcd3755c0d9b49e5bf8e93c"
     }
   ],
-  "sequence": 14,
+  "sequence": 15,
   "yanked": []
 }
