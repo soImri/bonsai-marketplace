@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-03T20:54:42.069Z",
+  "generatedAt": "2026-12-04T22:14:24.463Z",
   "categories": [
     {
       "id": "work",
@@ -37,6 +37,23 @@
         "kay-model-tier": "medium"
       },
       "digest": "sha256:2429aa6e0516c61846d58c2cde6c54076b5b0244b462a91e41d39a125319f036"
+    },
+    {
+      "path": "product-preview",
+      "name": "product-preview",
+      "description": "Record a short, captioned GIF of a real product flow, a matched before/after comparison, or a feature walkthrough. Includes a portable Chromium/CDP recorder, GIF encoder, review images, and optional presentation-page and cover templates. Use when asked to make a product preview, demo recording, or feature GIF. Not for implementing the feature, fabricated UI animations, static mockups, or posting the result.",
+      "category": "create",
+      "version": "0.1.2",
+      "commit": "8431878625d7bfca0dc36ee8c194c772906b02f6",
+      "creator": "sebyak",
+      "contributors": [
+        "sebyak"
+      ],
+      "metadata": {
+        "version": "0.1.2",
+        "kay-model-tier": "medium"
+      },
+      "digest": "sha256:de3587dc7ddea4244232481bf2135b025e10f1749980519d13b33b8172a672dd"
     },
     {
       "path": "year-in-review",
@@ -80,6 +97,6 @@
       "digest": "sha256:8746b854a3eddc610e16507cf54bec9b61c7f0667dcd3755c0d9b49e5bf8e93c"
     }
   ],
-  "sequence": 15,
+  "sequence": 16,
   "yanked": []
 }
