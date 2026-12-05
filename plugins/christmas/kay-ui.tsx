@@ -31,6 +31,7 @@ const CSS = `
 .diff-code-selected,.diff-gutter-selected{background:#1f4d38 !important}
 div[data-streamdown=mermaid]{background:#0f2d1f !important}
 .bg-\\[\\#eceef0\\],.bg-\\[\\#eef0ed\\]{background-color:#163a29 !important}
+.shell-workspace-tab-strip .tab-attention-dot.bg-accent,.shell-workspace-tab-strip [data-tabstrip-group-attention].bg-accent{background-color:#6fd08c !important;color:#08190f !important}
 .xmas-snow{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147482999;pointer-events:none}
 .xmas-rim{position:fixed;z-index:2147483000;pointer-events:none;display:none}
 .xmas-rim i{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--c);opacity:.22;box-shadow:0 0 2px var(--c);transition:opacity .6s ease-out,box-shadow .6s ease-out}
@@ -120,7 +121,7 @@ function startSnow(canvas: HTMLCanvasElement) {
     canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   resize();
-  const flakes = Array.from({ length: 110 }, () => ({ x: bandX(), y: Math.random() * h, r: 1.8 + Math.random() * 2.6, s: 0.25 + Math.random() * 0.55, d: Math.random() * 6.28, p: Math.random() * 6.28 }));
+  const flakes = Array.from({ length: 75 }, () => ({ x: bandX(), y: Math.random() * h, r: 1.8 + Math.random() * 2.6, s: 0.2 + Math.random() * 0.45, d: Math.random() * 6.28, p: Math.random() * 6.28 }));
   type Puff = { x: number; y: number; vx: number; vy: number; r: number; life: number };
   const puffs: Puff[] = [];
   let lastEmit = 0;
@@ -132,15 +133,15 @@ function startSnow(canvas: HTMLCanvasElement) {
   };
   const onMove = (e: MouseEvent) => {
     const now = performance.now();
-    if (now - lastEmit < 20 || puffs.length > 400 || reduce) return;
+    if (now - lastEmit < 32 || puffs.length > 400 || reduce) return;
     if (!isBlank(e.target as Element | null)) return;
     lastEmit = now;
-    for (let k = 0; k < 2; k++) puffs.push({ x: e.clientX + (Math.random() - 0.5) * 28, y: e.clientY + (Math.random() - 0.5) * 10, vx: (Math.random() - 0.5) * 0.7, vy: 0.5 + Math.random() * 1.0, r: 1.8 + Math.random() * 2.6, life: 1 });
+    for (let k = 0; k < 1; k++) puffs.push({ x: e.clientX + (Math.random() - 0.5) * 28, y: e.clientY + (Math.random() - 0.5) * 10, vx: (Math.random() - 0.5) * 0.7, vy: 0.5 + Math.random() * 1.0, r: 1.6 + Math.random() * 2.2, life: 1 });
   };
   document.addEventListener("mousemove", onMove, { passive: true });
   const tick = () => {
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.fillStyle = "rgba(255,255,255,0.42)";
     for (const f of flakes) {
       f.p += 0.01; f.y += f.s; f.x += Math.sin(f.p + f.d) * 0.12;
       if (f.y > h + 6) { f.y = -6; f.x = bandX(); }
@@ -150,12 +151,12 @@ function startSnow(canvas: HTMLCanvasElement) {
       const p = puffs[i];
       p.x += p.vx + Math.sin(p.y * 0.05) * 0.2; p.y += p.vy; p.vy += 0.01; p.life -= 0.007;
       if (p.life <= 0 || p.y > h) { puffs.splice(i, 1); continue; }
-      ctx.fillStyle = `rgba(255,255,255,${(0.8 * p.life).toFixed(3)})`;
+      ctx.fillStyle = `rgba(255,255,255,${(0.6 * p.life).toFixed(3)})`;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
     }
     raf = requestAnimationFrame(tick);
   };
-  if (reduce) { ctx.fillStyle = "rgba(255,255,255,0.55)"; for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill(); } }
+  if (reduce) { ctx.fillStyle = "rgba(255,255,255,0.42)"; for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill(); } }
   else tick();
   window.addEventListener("resize", resize);
   return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); document.removeEventListener("mousemove", onMove); };
