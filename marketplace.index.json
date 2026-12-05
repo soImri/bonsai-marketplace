@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-05T21:42:31.700Z",
+  "generatedAt": "2026-12-05T22:41:16.901Z",
   "categories": [
     {
       "id": "work",
@@ -80,18 +80,18 @@
       "displayName": "Christmas theme",
       "description": "Makes Bonsai feel like Christmas: an evergreen and holly-red palette, quiet snow drifting down the sides of the window, snow that follows your mouse over empty space, and string lights around the composer that twinkle with every key you type. Purely visual: it reads nothing, sends nothing and has no tools. Turn it off in Apps & Skills and everything goes back.",
       "category": "fun",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "sdk": ">=0.55.22 <1.0.0",
       "targets": [
         "ui"
       ],
-      "commit": "436efcac1d97c4c939d14db533b20ee6f59e7a27",
+      "commit": "1c486afbc0278410b2f6eba8a129193751c5e2be",
       "creator": "sebyak",
       "contributors": [
         "sebyak"
       ],
       "metadata": {},
-      "digest": "sha256:5ed6f8de0548dd190bcc981797874d7cf1a4709d5d0a32dbfe095338c32dfa25"
+      "digest": "sha256:be238a4c7e16d3e266ca137f23f65d4c40dc1b5ddcc99feea7237c5d0e2ad822"
     },
     {
       "path": "package-tracker",
@@ -116,6 +116,6 @@
       "digest": "sha256:8746b854a3eddc610e16507cf54bec9b61c7f0667dcd3755c0d9b49e5bf8e93c"
     }
   ],
-  "sequence": 17,
+  "sequence": 18,
   "yanked": []
 }
