@@ -12,7 +12,7 @@ const PALETTE: Record<string, string> = {
   "border": "#2a5a42", "border-strong": "#3d7a5a", "border-focus": "#f4c84a",
   "chrome-divider": "#2a5a42", "chrome-icon": "#e8d9b0", "chrome-icon-subtle": "#8fb09a",
   "chrome-icon-hover": "#ffffff", "chrome-text": "#cfe0cf", "chrome-text-active": "#fff8ec",
-  "chrome-tab-bg": "#12352a", "chrome-tab-active-edge": "#d32f3f", "chrome-pane-corner-edge": "#2a5a42",
+  "chrome-tab-bg": "#12352a", "chrome-tab-active-edge": "#3d7a5a", "chrome-pane-corner-edge": "#2a5a42",
   "code-bg": "#0a1f15", "code-border": "#2a5a42", "code-text": "#f4e9c8",
   "msg-user-bg": "#4a1a22", "msg-agent-bg": "#0f2d1f", "msg-tool-bg": "#123324", "msg-tool-border": "#2a5a42",
   "success": "#6fd08c", "success-bg": "#12402a", "warning": "#f4c84a", "warning-bg": "#3b3517",
