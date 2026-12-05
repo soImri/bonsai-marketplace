@@ -557,15 +557,39 @@ function startSnow() {
 
 export default function activate(_api: unknown) {
   const root = document.documentElement;
-  const prevScheme = root.getAttribute("data-color-scheme");
-  const forceDark = () => { if (root.getAttribute("data-color-scheme") !== "dark") root.setAttribute("data-color-scheme", "dark"); };
+  // A stylesheet left by an earlier activation (reload, quick toggle) must not survive: it would
+  // also make this activation record the forced "dark" as the scheme to restore.
+  document.getElementById("xmas-style")?.remove();
+  // The app sets root.style.colorScheme from the active theme (applyKayTheme) and this plugin never
+  // writes it, so it is the true appearance even while the attribute is forced to dark.
+  const trueScheme = (): string | null => {
+    const inline = root.style.colorScheme;
+    return inline === "light" || inline === "dark" ? inline : null;
+  };
+  let wanted: string | null = trueScheme() ?? root.getAttribute("data-color-scheme");
+  const forceDark = (records?: MutationRecord[]) => {
+    // Remember what the app last tried to set, so disabling restores it, not a stale value.
+    for (const r of records ?? []) {
+      const v = root.getAttribute("data-color-scheme");
+      if (r.oldValue !== "dark" || v !== "dark") wanted = trueScheme() ?? v ?? wanted;
+    }
+    if (root.getAttribute("data-color-scheme") !== "dark") root.setAttribute("data-color-scheme", "dark");
+  };
   forceDark();
-  const mo = new MutationObserver(forceDark);
-  mo.observe(root, { attributes: true, attributeFilter: ["data-color-scheme"] });
+  const mo = new MutationObserver((records) => forceDark(records));
+  mo.observe(root, { attributes: true, attributeFilter: ["data-color-scheme"], attributeOldValue: true });
   const style = document.createElement("style");
   style.id = "xmas-style"; style.textContent = CSS;
   document.head.appendChild(style);
   const stopSnow = startSnow();
   const stopRims = startRims();
-  return { dispose() { mo.disconnect(); if (prevScheme === null) root.removeAttribute("data-color-scheme"); else root.setAttribute("data-color-scheme", prevScheme); stopSnow(); stopRims(); style.remove(); } };
+  return {
+    dispose() {
+      mo.disconnect();
+      const restore = trueScheme() ?? wanted;
+      if (restore === null) root.removeAttribute("data-color-scheme");
+      else root.setAttribute("data-color-scheme", restore);
+      stopSnow(); stopRims(); style.remove();
+    },
+  };
 }
