@@ -1,6 +1,6 @@
 # Christmas
 
-Makes Bonsai look like Christmas. Built for 15 Days of Yakmas.
+Makes Bonsai look like Christmas. Day 5 of 15 Days of Yakmas.
 
 - **Colors:** deep evergreen background, holly-red buttons and highlights, gold accents, cream text. Forces the app's dark appearance while it is on.
 - **Snow:** soft flakes drift down the left and right edges, out of the way of your work. Move the mouse over empty space and snow falls from the cursor.
