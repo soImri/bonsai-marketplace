@@ -1,4 +1,4 @@
-# Christmas
+# Christmas theme
 
 Makes Bonsai look like Christmas. Day 5 of 15 Days of Yakmas.
 
