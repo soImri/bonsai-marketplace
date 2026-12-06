@@ -1,0 +1,53 @@
+{
+    "protocol": "kay.plugin.v1",
+    "id": "com.yaklabs.yakman",
+    "namespace": "yakman",
+    "displayName": "Yakman",
+    "description": "A holiday maze game inside Bonsai: steer a friendly yak through an evergreen maze, munch every snowflake, grab a golden bonsai and chase the four baddies (Frost, Fang, Grumble and Cinder) while they turn frosty. Opens from the left rail. Just for fun: it reads nothing, sends nothing and has no tools.",
+    "version": "0.1.0",
+    "icon": "./assets/icon.svg",
+    "compatibility": {
+        "sdk": ">=0.55.22 <1.0.0"
+    },
+    "targets": {
+        "kay": {
+            "ui": {
+                "contributes": {
+                    "railEntries": [
+                        {
+                            "id": "yakman",
+                            "title": "Yakman",
+                            "icon": "./assets/rail.svg",
+                            "page": "yakman.page",
+                            "order": 50
+                        }
+                    ],
+                    "pages": [
+                        {
+                            "id": "yakman.page"
+                        }
+                    ],
+                    "apps": [
+                        {
+                            "localId": "page",
+                            "displayName": "Yakman",
+                            "description": "Play Yakman: arrow keys or WASD to move, space to start, P to pause, M to mute. Clicking elsewhere in Bonsai pauses the game.",
+                            "icon": "./assets/rail.svg",
+                            "runtime": "kay.react-app.v1",
+                            "sdk": {
+                                "range": "^1.49.0"
+                            },
+                            "entrypoint": {
+                                "module": "./ui.tsx",
+                                "export": "YakmanApp"
+                            },
+                            "assets": [
+                                "./assets/rail.svg"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

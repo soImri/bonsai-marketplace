@@ -41,6 +41,10 @@
     {
       "path": "christmas",
       "category": "fun"
+    },
+    {
+      "path": "yakman",
+      "category": "fun"
     }
   ]
 }
