@@ -4,7 +4,7 @@
     "namespace": "yakman",
     "displayName": "Yakman",
     "description": "A holiday maze game inside Bonsai: steer a friendly yak through an evergreen maze, munch every snowflake, grab a golden bonsai and chase the four baddies (Frost, Fang, Grumble and Cinder) while they turn frosty. Opens from the left rail. Just for fun: it reads nothing, sends nothing and has no tools.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "icon": "./assets/icon.svg",
     "compatibility": {
         "sdk": ">=0.55.22 <1.0.0"

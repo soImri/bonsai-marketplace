@@ -19,6 +19,16 @@ import { useEffect, useRef } from "react";
  * Nothing is put on `window`. opts.keyTarget: where keys are read (default: root, which is made
  * focusable so arrow keys never scroll the page around it). opts.pauseOnBlur: pause when focus
  * leaves the game (used in the Bonsai pane, where a click in the chat should stop play).
+ * opts.theme: 'light' | 'dark' to force a look; by default it follows the app (see readScheme).
+ *
+ * Light and dark: inside Bonsai the page shares the host document, and Bonsai stamps the active
+ * theme's appearance on <html data-color-scheme="light|dark"> on every theme switch (the same
+ * source the UI SDK's useBonsaiAppearance reads). Without that attribute (the standalone page)
+ * it falls back to prefers-color-scheme. Both are watched, so the game re-skins live.
+ *
+ * The page background is transparent at the very top and ramps into the scenery: Bonsai paints a
+ * short fade from its header surface over the top of every page body, and a full-bleed dark
+ * background under it read as a blurry band. Starting from the pane's own surface removes the seam.
  */
 function mountYakman(root, opts) {
 'use strict';
@@ -28,17 +38,23 @@ const ownFocus = keyTarget === root;
 
 /* ───────────────────────── DOM scaffold (scoped to root) ───────────────────────── */
 const doc = root.ownerDocument || document;
+const TOP_GAP = 16; // keeps the board clear of the host's header fade
 const styleEl = doc.createElement('style');
 styleEl.textContent = [
-  '.ykm-root{position:relative;width:100%;height:100%;min-height:240px;overflow:hidden;background:#050914;outline:none;',
+  '.ykm-root{position:relative;width:100%;height:100%;min-height:240px;overflow:hidden;background:transparent;outline:none;',
   'touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;',
   'font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#f4ead2;box-sizing:border-box}',
   '.ykm-bg{position:absolute;inset:0;width:100%;height:100%;display:block}',
-  '.ykm-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}',
+  '.ykm-wrap{position:absolute;inset:0;padding-top:' + TOP_GAP + 'px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center}',
   '.ykm-game{display:block;border-radius:16px;box-shadow:0 0 0 2px rgba(95,207,134,.18),0 18px 60px rgba(0,0,0,.65),0 0 80px rgba(31,91,58,.25);background:#07102a}',
   '.ykm-root:focus-visible .ykm-game{box-shadow:0 0 0 2px rgba(232,195,106,.7),0 18px 60px rgba(0,0,0,.65),0 0 80px rgba(31,91,58,.25)}',
   '.ykm-foot{margin-top:8px;font-size:12px;letter-spacing:.08em;color:rgba(244,234,210,.5);height:20px;line-height:20px;white-space:nowrap}',
-  '.ykm-foot b{color:#e8c36a;font-weight:600}'
+  '.ykm-foot b{color:#e8c36a;font-weight:600}',
+  '.ykm-root.ykm-light{color:#2a2418}',
+  '.ykm-light .ykm-game{box-shadow:0 0 0 2px rgba(31,91,58,.22),0 14px 40px rgba(70,55,25,.18),0 2px 6px rgba(70,55,25,.10);background:#eaf3fa}',
+  '.ykm-root.ykm-light:focus-visible .ykm-game{box-shadow:0 0 0 2px rgba(176,125,16,.75),0 14px 40px rgba(70,55,25,.18),0 2px 6px rgba(70,55,25,.10)}',
+  '.ykm-light .ykm-foot{color:rgba(60,48,28,.55)}',
+  '.ykm-light .ykm-foot b{color:#a0701a}'
 ].join('');
 root.classList.add('ykm-root');
 if (ownFocus) { root.tabIndex = 0; root.setAttribute('role', 'application'); root.setAttribute('aria-label', 'Yakman maze game. Arrow keys or WASD to move, space to start, P to pause, M to mute.'); }
@@ -50,6 +66,48 @@ wrapEl.appendChild(cv); wrapEl.appendChild(foot);
 root.appendChild(styleEl); root.appendChild(bgc); root.appendChild(wrapEl);
 const ctx = cv.getContext('2d'), bgx = bgc.getContext('2d');
 let focused = !ownFocus || doc.activeElement === root;
+
+/* ───────────────────────── light / dark ───────────────────────── */
+const THEMES = {
+  dark: {
+    name: 'dark',
+    sky0: '#050914', sky1: '#0a1630', flake: 'rgba(230,242,255,.55)', flakeA: 1,
+    board0: '#12214a', board1: '#060b1e',
+    label: '#e8c36a', value: '#f4ead2', faint: 'rgba(244,234,210,.5)', soft: 'rgba(244,234,210,.6)', mid: 'rgba(244,234,210,.7)', sub: 'rgba(244,234,210,.75)',
+    prompt: '#f2c14e', ink: '#f4ead2',
+    pellet: '#e4efff', pelletW: 1.2, popup: '#7fe3ff',
+    card: 'rgba(5,10,28,.82)', cardLine: 'rgba(79,191,124,.45)', veil: 'rgba(5,10,28,.7)',
+    hedgeOut: '#4fbf7c', eyeLine: null, frostLine: '#9fb9e0',
+    names: ['#f7fbff', '#a9aee0', '#79c94b', '#ff8a3d'], yakName: '#d8a574'
+  },
+  light: {
+    name: 'light',
+    sky0: '#fcf8ef', sky1: '#f1e8d5', flake: 'rgb(150,172,202)', flakeA: 0.75,
+    board0: '#f4f9fd', board1: '#d9e8f4',
+    label: '#9a6a12', value: '#1f2a37', faint: 'rgba(31,42,55,.55)', soft: 'rgba(31,42,55,.62)', mid: 'rgba(31,42,55,.72)', sub: 'rgba(31,42,55,.75)',
+    prompt: '#b3262d', ink: '#1f2a37',
+    pellet: '#3d6fa6', pelletW: 1.5, popup: '#1d5fa3',
+    card: 'rgba(255,251,242,.93)', cardLine: 'rgba(39,112,74,.45)', veil: 'rgba(250,246,236,.8)',
+    hedgeOut: '#2f8a55', eyeLine: '#5a6f8f', frostLine: '#6f8fbf',
+    names: ['#4f76ad', '#6268ad', '#3f8a24', '#d0601a'], yakName: '#94603a'
+  }
+};
+let TH = THEMES.dark;
+const schemeQuery = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function readScheme() {
+  if (opts.theme === 'light' || opts.theme === 'dark') return opts.theme;
+  const s = doc.documentElement && doc.documentElement.getAttribute('data-color-scheme');
+  if (s === 'light' || s === 'dark') return s;
+  return schemeQuery && schemeQuery.matches ? 'dark' : 'light';
+}
+function applyScheme() {
+  const next = THEMES[readScheme()];
+  if (next === TH && root.classList.contains('ykm-' + next.name)) return;
+  TH = next;
+  root.classList.toggle('ykm-light', TH.name === 'light');
+  root.classList.toggle('ykm-dark', TH.name === 'dark');
+  if (mazeImg) buildMazeImages();
+}
 
 /* ───────────────────────── constants & maze ───────────────────────── */
 const T = 24, COLS = 21, ROWS = 23, TUN = 11;
@@ -522,7 +580,7 @@ function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r,
 function drawMazeTo(c, flash) {
   const col = flash
     ? { out: '#fff0b0', body: '#e8c36a', inner: '#f7e3a0' }
-    : { out: PAL.greenLite, body: PAL.green, inner: PAL.greenMid };
+    : { out: TH.hedgeOut, body: PAL.green, inner: PAL.greenMid };
   c.save(); c.translate(0, HUD_TOP);
   const cells = [];
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (MAP[y][x] === '#') cells.push([x, y]);
@@ -707,6 +765,7 @@ function eyePair(c, s, fx, fy, y, spread, rx, ry, col, pup, pr) {
   for (const sg of [-1, 1]) {
     const ex = sg * spread * s + fx * s * 0.06, ey = y * s + fy * s * 0.05;
     c.fillStyle = col; c.beginPath(); c.ellipse(ex, ey, rx * s, ry * s, 0, 0, 6.283); c.fill();
+    if (TH.eyeLine) { c.lineWidth = s * 0.07; c.strokeStyle = TH.eyeLine; c.stroke(); }
     c.fillStyle = pup; c.beginPath(); c.arc(ex + fx * s * 0.07, ey + fy * s * 0.07, pr * s, 0, 6.283); c.fill();
   }
 }
@@ -734,7 +793,7 @@ function drawGhostSprite(c, g, x, y, t, s) {
 }
 function drawFrost(c, s, fx, fy, t) {
   c.translate(0, Math.sin(t * 8) * 0.04 * s);
-  c.lineWidth = s * 0.07; c.strokeStyle = '#9fb9e0';
+  c.lineWidth = s * 0.07; c.strokeStyle = TH.frostLine;
   c.fillStyle = '#f7fbff';
   c.beginPath(); c.arc(0, 0.3 * s, 0.72 * s, 0, 6.283); c.fill(); c.stroke();
   c.beginPath(); c.arc(0, -0.5 * s, 0.46 * s, 0, 6.283); c.fill(); c.stroke();
@@ -833,7 +892,7 @@ function resize() {
   const rw = root.clientWidth || 1, rh = root.clientHeight || 1;
   const showFoot = rh > 360;
   foot.style.display = showFoot ? '' : 'none';
-  const availW = rw - 12, availH = rh - (showFoot ? 36 : 12);
+  const availW = rw - 12, availH = rh - TOP_GAP - (showFoot ? 36 : 12);
   const s = Math.max(0.2, Math.min(availW / W, availH / H));
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   const cw = Math.max(1, Math.floor(W * s)), ch = Math.max(1, Math.floor(H * s));
@@ -859,12 +918,12 @@ function drawHUD(c) {
     c.beginPath(); c.arc(x, y, 2.3, 0, 6.283); c.fill();
   }
   c.globalAlpha = 1;
-  text(c, 'SCORE', 14, 26, 11, PAL.gold, 'left'); text(c, String(G.score), 14, 50, 22, PAL.cream, 'left');
-  text(c, 'HIGH SCORE', W / 2, 26, 11, PAL.gold, 'center'); text(c, String(G.high), W / 2, 50, 22, PAL.cream, 'center');
-  text(c, 'LEVEL', W - 14, 26, 11, PAL.gold, 'right'); text(c, String(G.level), W - 14, 50, 22, PAL.cream, 'right');
+  text(c, 'SCORE', 14, 26, 11, TH.label, 'left'); text(c, String(G.score), 14, 50, 22, TH.value, 'left');
+  text(c, 'HIGH SCORE', W / 2, 26, 11, TH.label, 'center'); text(c, String(G.high), W / 2, 50, 22, TH.value, 'center');
+  text(c, 'LEVEL', W - 14, 26, 11, TH.label, 'right'); text(c, String(G.level), W - 14, 50, 22, TH.value, 'right');
   const by = HUD_TOP + MH + T * 1.05;
   if (G.state !== 'title') for (let i = 0; i < Math.max(0, G.lives - (G.state === 'play' || G.state === 'dying' ? 1 : 0)); i++) yak(c, 26 + i * 30, by, 9, 1, 0, 0.08);
-  text(c, Snd.muted ? 'SOUND OFF · M' : 'SOUND ON · M', W - 14, by + 4, 10, 'rgba(244,234,210,.5)', 'right');
+  text(c, Snd.muted ? 'SOUND OFF · M' : 'SOUND ON · M', W - 14, by + 4, 10, TH.faint, 'right');
 }
 
 function drawActors(c, showGhosts) {
@@ -873,7 +932,7 @@ function drawActors(c, showGhosts) {
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const v = G.pellets[y * COLS + x]; if (v === 1) pts.push([PX(x), PY(y)]); else if (v === 2) power.push([PX(x), PY(y)]);
   }
-  c.strokeStyle = '#e4efff'; c.lineWidth = 1.2; c.lineCap = 'round'; flakesPath(c, pts); c.stroke();
+  c.strokeStyle = TH.pellet; c.lineWidth = TH.pelletW; c.lineCap = 'round'; flakesPath(c, pts); c.stroke();
   const pulse = 0.5 + 0.5 * Math.sin(G.time * 5);
   for (const [x, y] of power) bonsai(c, x, y, T * (0.98 + 0.06 * pulse), pulse);
   // ghosts
@@ -894,13 +953,13 @@ function drawActors(c, showGhosts) {
   // particles & popups
   for (const q of G.particles) { c.globalAlpha = Math.max(0, q.life * 1.6); c.fillStyle = q.col; c.beginPath(); c.arc(q.x, q.y, 2, 0, 6.283); c.fill(); }
   c.globalAlpha = 1;
-  for (const p of G.popups) text(c, p.text, p.x, p.y - Math.min(10, p.t * 20) + 4, 13, '#7fe3ff', 'center');
+  for (const p of G.popups) text(c, p.text, p.x, p.y - Math.min(10, p.t * 20) + 4, 13, TH.popup, 'center');
 }
 
 function drawTitle(c) {
   c.globalAlpha = 0.28; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(mazeImg, 0, 0); c.restore(); c.globalAlpha = 1;
-  rr(c, 30, 60, W - 60, H - 120, 22); c.fillStyle = 'rgba(5,10,28,.82)'; c.fill();
-  c.lineWidth = 2; c.strokeStyle = 'rgba(79,191,124,.45)'; c.stroke();
+  rr(c, 30, 60, W - 60, H - 120, 22); c.fillStyle = TH.card; c.fill();
+  c.lineWidth = 2; c.strokeStyle = TH.cardLine; c.stroke();
   bonsai(c, W / 2, 112, T * 2.2, 0.5 + 0.5 * Math.sin(G.time * 3));
   // title
   c.font = '900 64px ' + FONT; c.textAlign = 'center'; c.lineJoin = 'round';
@@ -908,24 +967,24 @@ function drawTitle(c) {
   c.lineWidth = 5; c.strokeStyle = '#4a0f13'; c.strokeText('YAKMAN', W / 2, 222);
   const gr = c.createLinearGradient(0, 170, 0, 225); gr.addColorStop(0, '#fff2bd'); gr.addColorStop(1, PAL.goldHot);
   c.fillStyle = gr; c.fillText('YAKMAN', W / 2, 222);
-  text(c, 'a yak labs holiday maze', W / 2, 252, 14, 'rgba(244,234,210,.75)', 'center', 'normal');
+  text(c, 'a yak labs holiday maze', W / 2, 252, 14, TH.sub, 'center', 'normal');
   // parade
   const y0 = 318, xs = [W * 0.12, W * 0.32, W * 0.5, W * 0.68, W * 0.88];
   yak(c, xs[0], y0, 17, 1, 0, 0.08 + 0.7 * Math.abs(Math.sin(G.time * 6)));
   GHOST_DEFS.forEach((d, i) => {
     const g = { id: d.id, state: 'normal', fright: false, fx: -1, fy: 0 };
     drawGhostSprite(c, g, xs[i + 1] + 0, y0 + Math.sin(G.time * 3 + i) * 2, G.time + i, 17);
-    text(c, d.name, xs[i + 1], y0 + 36, 11, d.col || PAL.cream, 'center');
-    text(c, d.role, xs[i + 1], y0 + 50, 10, 'rgba(244,234,210,.6)', 'center', 'normal');
+    text(c, d.name, xs[i + 1], y0 + 36, 11, TH.names[i] || TH.ink, 'center');
+    text(c, d.role, xs[i + 1], y0 + 50, 10, TH.soft, 'center', 'normal');
   });
-  text(c, 'YAKMAN', xs[0], y0 + 36, 11, '#d8a574', 'center'); text(c, 'that\u2019s you', xs[0], y0 + 50, 10, 'rgba(244,234,210,.6)', 'center', 'normal');
+  text(c, 'YAKMAN', xs[0], y0 + 36, 11, TH.yakName, 'center'); text(c, 'that\u2019s you', xs[0], y0 + 50, 10, TH.soft, 'center', 'normal');
   // prompts
-  if (Math.floor(G.time * 2) % 2 === 0) text(c, focused ? 'PRESS SPACE' : 'CLICK TO PLAY', W / 2, 440, 28, PAL.goldHot, 'center');
-  text(c, 'Eat every snowflake. Grab a golden bonsai', W / 2, 482, 14, PAL.cream, 'center', 'normal');
-  text(c, 'and the baddies turn frosty \u2014 chase them down!', W / 2, 501, 14, PAL.cream, 'center', 'normal');
-  text(c, 'Arrow keys / WASD  \u00b7  swipe on touch', W / 2, 540, 13, 'rgba(244,234,210,.7)', 'center', 'normal');
-  text(c, 'M mute  \u00b7  P pause', W / 2, 560, 13, 'rgba(244,234,210,.7)', 'center', 'normal');
-  text(c, 'HIGH SCORE  ' + G.high, W / 2, 592, 16, PAL.gold, 'center');
+  if (Math.floor(G.time * 2) % 2 === 0) text(c, focused ? 'PRESS SPACE' : 'CLICK TO PLAY', W / 2, 440, 28, TH.prompt, 'center');
+  text(c, 'Eat every snowflake. Grab a golden bonsai', W / 2, 482, 14, TH.ink, 'center', 'normal');
+  text(c, 'and the baddies turn frosty \u2014 chase them down!', W / 2, 501, 14, TH.ink, 'center', 'normal');
+  text(c, 'Arrow keys / WASD  \u00b7  swipe on touch', W / 2, 540, 13, TH.mid, 'center', 'normal');
+  text(c, 'M mute  \u00b7  P pause', W / 2, 560, 13, TH.mid, 'center', 'normal');
+  text(c, 'HIGH SCORE  ' + G.high, W / 2, 592, 16, TH.label, 'center');
 }
 
 function render() {
@@ -933,7 +992,7 @@ function render() {
   c.clearRect(0, 0, cv.width, cv.height);
   c.setTransform(sx, 0, 0, sy, 0, 0);
   const bg = c.createRadialGradient(W / 2, H * 0.45, 40, W / 2, H * 0.45, H * 0.8);
-  bg.addColorStop(0, '#12214a'); bg.addColorStop(1, '#060b1e');
+  bg.addColorStop(0, TH.board0); bg.addColorStop(1, TH.board1);
   c.fillStyle = bg; c.fillRect(0, 0, W, H);
   drawHUD(c);
   if (G.state === 'title') { drawTitle(c); return; }
@@ -946,12 +1005,12 @@ function render() {
   c.restore();
   if (G.state === 'ready') pill(c, 'READY!', W / 2, PY(15), 15, '#1b1204', PAL.goldHot);
   if (G.state === 'gameover') pill(c, 'GAME OVER', W / 2, PY(15), 17, '#fff', PAL.red, '#ffb3b3');
-  if (G.state === 'gameover' && G.t > 0.7 && Math.floor(G.time * 2) % 2 === 0) text(c, focused ? 'press space to play again' : 'click to play again', W / 2, PY(18) + 4, 13, PAL.cream, 'center', 'normal');
+  if (G.state === 'gameover' && G.t > 0.7 && Math.floor(G.time * 2) % 2 === 0) text(c, focused ? 'press space to play again' : 'click to play again', W / 2, PY(18) + 4, 13, TH.ink, 'center', 'normal');
   if (G.state === 'clear' && G.t > 0.9) pill(c, 'LEVEL ' + G.level + ' CLEAR!', W / 2, PY(15), 15, '#1b1204', PAL.goldHot);
   if (G.paused) {
-    c.fillStyle = 'rgba(5,10,28,.7)'; c.fillRect(0, HUD_TOP, W, MH);
+    c.fillStyle = TH.veil; c.fillRect(0, HUD_TOP, W, MH);
     pill(c, 'PAUSED', W / 2, HUD_TOP + MH / 2, 22, '#1b1204', PAL.goldHot);
-    text(c, focused ? 'press P or space to resume' : 'click to resume', W / 2, HUD_TOP + MH / 2 + 40, 13, PAL.cream, 'center', 'normal');
+    text(c, focused ? 'press P or space to resume' : 'click to resume', W / 2, HUD_TOP + MH / 2 + 40, 13, TH.ink, 'center', 'normal');
   }
 }
 
@@ -959,15 +1018,26 @@ function render() {
 const flakes = Array.from({ length: 70 }, (_, i) => { const R = rnd(i + 3); return { x: R(), y: R(), r: 0.6 + R() * 1.6, v: 0.01 + R() * 0.03, ph: R() * 6 }; });
 function drawSnow(dt) {
   const w = bgc.width, h = bgc.height;
-  const g = bgx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#050914'); g.addColorStop(1, '#0a1630');
+  bgx.globalCompositeOperation = 'source-over';
+  const g = bgx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, TH.sky0); g.addColorStop(1, TH.sky1);
   bgx.fillStyle = g; bgx.fillRect(0, 0, w, h);
-  bgx.fillStyle = 'rgba(230,242,255,.55)';
+  bgx.fillStyle = TH.flake;
   for (const f of flakes) {
     f.y += f.v * dt; f.ph += dt; if (f.y > 1.02) { f.y = -0.02; }
-    bgx.globalAlpha = 0.25 + f.r * 0.2; bgx.beginPath(); bgx.arc((f.x + Math.sin(f.ph) * 0.01) * w, f.y * h, f.r * (w / 1000 + 0.6), 0, 6.283); bgx.fill();
+    bgx.globalAlpha = (0.25 + f.r * 0.2) * TH.flakeA; bgx.beginPath(); bgx.arc((f.x + Math.sin(f.ph) * 0.01) * w, f.y * h, f.r * (w / 1000 + 0.6), 0, 6.283); bgx.fill();
   }
   bgx.globalAlpha = 1;
+  // fade the top edge out to transparent so the page starts on the host pane's own surface
+  // (no seam or band under Bonsai's header); flat and opaque from FADE px down
+  const fade = Math.min(h * 0.3, FADE * (h / Math.max(1, root.clientHeight || h)));
+  if (fade > 0) {
+    const m = bgx.createLinearGradient(0, 0, 0, fade);
+    m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(0.35, 'rgba(0,0,0,.72)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    bgx.globalCompositeOperation = 'destination-out'; bgx.fillStyle = m; bgx.fillRect(0, 0, w, fade);
+    bgx.globalCompositeOperation = 'source-over';
+  }
 }
+const FADE = 72;
 
 /* ───────────────────────── main loop ───────────────────────── */
 let last = 0, acc = 0, bgAcc = 0, raf = 0, alive = true;
@@ -982,6 +1052,13 @@ function frame(now) {
   bgAcc += dt; if (bgAcc > 1 / 30) { drawSnow(bgAcc); bgAcc = 0; }
   render();
 }
+applyScheme();
+const schemeObs = typeof MutationObserver !== 'undefined' && doc.documentElement ? new MutationObserver(applyScheme) : null;
+if (schemeObs) schemeObs.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-color-scheme', 'data-kay-theme'] });
+if (schemeQuery) {
+  if (schemeQuery.addEventListener) on(schemeQuery, 'change', applyScheme);
+  else if (schemeQuery.addListener) { schemeQuery.addListener(applyScheme); cleanups.push(() => schemeQuery.removeListener(applyScheme)); }
+}
 resize();
 raf = requestAnimationFrame(t => { last = t; frame(t); });
 
@@ -990,13 +1067,14 @@ return {
     alive = false; cancelAnimationFrame(raf); saveHigh();
     for (const f of cleanups.splice(0)) f();
     if (ro) ro.disconnect();
+    if (schemeObs) schemeObs.disconnect();
     Snd.close();
     for (const el of [styleEl, bgc, wrapEl]) if (el.parentNode === root) root.removeChild(el);
-    root.classList.remove('ykm-root');
+    root.classList.remove('ykm-root', 'ykm-light', 'ykm-dark');
   },
   // Test-only handle. Returned to the caller, never put on window: the shipped page discards it.
   debug: {
-    G, get P() { return P; }, MAP, update, render, resize,
+    G, get P() { return P; }, MAP, update, render, resize, get theme() { return TH.name; },
     start: newGame, power() { startFright(); },
     eatAll() { for (let i = 0; i < G.pellets.length; i++) if (G.pellets[i] >= 1 && G.left > 1) { G.pellets[i] = 0; G.left--; } },
     setGhost(i, x, y) { const g = G.ghosts[i]; g.x = x; g.y = y; }

@@ -44,7 +44,8 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Yakman · 15 Days of Yakmas</title>
-<style>html,body{margin:0;height:100%;background:#050914;overflow:hidden}#yakman{position:fixed;inset:0}</style>
+<meta name="color-scheme" content="light dark">
+<style>html,body{margin:0;height:100%;background:#050914;overflow:hidden}@media (prefers-color-scheme: light){html,body{background:#fcf8ef}}#yakman{position:fixed;inset:0}</style>
 </head>
 <body>
 <div id="yakman"></div>
