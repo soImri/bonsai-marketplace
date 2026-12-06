@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-05T22:41:16.901Z",
+  "generatedAt": "2026-12-06T23:24:16.320Z",
   "categories": [
     {
       "id": "work",
@@ -114,8 +114,27 @@
       ],
       "metadata": {},
       "digest": "sha256:8746b854a3eddc610e16507cf54bec9b61c7f0667dcd3755c0d9b49e5bf8e93c"
+    },
+    {
+      "path": "yakman",
+      "id": "com.yaklabs.yakman",
+      "displayName": "Yakman",
+      "description": "A holiday maze game inside Bonsai: steer a friendly yak through an evergreen maze, munch every snowflake, grab a golden bonsai and chase the four baddies (Frost, Fang, Grumble and Cinder) while they turn frosty. Opens from the left rail. Just for fun: it reads nothing, sends nothing and has no tools.",
+      "category": "fun",
+      "version": "0.1.1",
+      "sdk": ">=0.55.22 <1.0.0",
+      "targets": [
+        "ui"
+      ],
+      "commit": "5c072b5f9c83fabadc7b2eedbb2b54dc6c43372c",
+      "creator": "sebyak",
+      "contributors": [
+        "sebyak"
+      ],
+      "metadata": {},
+      "digest": "sha256:ed0da8ab7a15e3affa7ea332a00fe06876981d3225fbc78c00a2d14d0641271b"
     }
   ],
-  "sequence": 18,
+  "sequence": 19,
   "yanked": []
 }

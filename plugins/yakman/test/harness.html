@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yakman test harness (not shipped)</title>
+<style>html,body{margin:0;height:100%;background:#000}#yakman{position:fixed;inset:0}</style>
+</head>
+<body>
+<div id="yakman"></div>
+<script src="../src/game.js"></script>
+<script>
+  // Test-only: exposes the game's debug handle. The shipped ui.tsx and yakman.html never do this.
+  window.__yak = mountYakman(document.getElementById('yakman'), { keyTarget: window }).debug;
+</script>
+</body>
+</html>
