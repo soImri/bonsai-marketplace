@@ -1,0 +1,398 @@
+{
+  "title": "Your subscriptions",
+  "today": "2026-12-07",
+  "lookback": {
+    "from": "2025-11-07",
+    "to": "2026-12-07"
+  },
+  "fx": {
+    "base": "USD",
+    "rates": {
+      "EUR": 1.086
+    },
+    "note": "EUR at $1.086 on Dec 7"
+  },
+  "accounts": [
+    {
+      "id": "personal",
+      "label": "Personal Gmail",
+      "email": "sam@example.com",
+      "state": "ok"
+    },
+    {
+      "id": "work",
+      "label": "Work Outlook",
+      "email": "sam@acme.example",
+      "state": "ok"
+    }
+  ],
+  "items": [
+    {
+      "id": "chat-1",
+      "name": "ChatGPT",
+      "plan": "Plus",
+      "kind": "subscription",
+      "category": "AI",
+      "price": 20,
+      "currency": "USD",
+      "cycle": "monthly",
+      "next_renewal": "2026-12-09",
+      "next_estimated": true,
+      "payment": "Visa ••4242",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "id": "chat-2",
+      "name": "Claude",
+      "plan": "Pro",
+      "kind": "subscription",
+      "category": "AI",
+      "price": 20,
+      "currency": "USD",
+      "cycle": "monthly",
+      "next_renewal": "2026-12-14",
+      "next_estimated": true,
+      "payment": "Visa ••4242",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "plan": "Standard",
+      "kind": "subscription",
+      "category": "Music & video",
+      "price": 17.99,
+      "currency": "USD",
+      "cycle": "monthly",
+      "next_renewal": "2026-12-19",
+      "next_estimated": true,
+      "payment": "Visa ••4242",
+      "account": "personal",
+      "status": "active",
+      "price_before": 15.49,
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "name": "Spotify",
+      "plan": "Duo",
+      "kind": "subscription",
+      "category": "Music & video",
+      "price": 16.99,
+      "currency": "USD",
+      "cycle": "monthly",
+      "next_renewal": "2026-12-21",
+      "next_estimated": true,
+      "payment": "PayPal",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "id": "nyt",
+      "name": "New York Times",
+      "plan": "All Access",
+      "kind": "subscription",
+      "category": "News",
+      "price": 325,
+      "currency": "USD",
+      "cycle": "yearly",
+      "next_renewal": "2026-12-28",
+      "next_estimated": false,
+      "payment": "Amex ••1001",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "renewal_notice"
+      }
+    },
+    {
+      "id": "gym",
+      "name": "Equinox",
+      "plan": "All Access",
+      "kind": "subscription",
+      "category": "Fitness",
+      "price": 285,
+      "currency": "USD",
+      "cycle": "monthly",
+      "next_renewal": "2026-12-15",
+      "next_estimated": true,
+      "payment": "Amex ••1001",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "name": "iCloud+",
+      "plan": "2 TB",
+      "kind": "subscription",
+      "category": "Storage",
+      "price": 9.99,
+      "currency": "USD",
+      "cycle": "monthly",
+      "next_renewal": "2026-12-11",
+      "next_estimated": true,
+      "payment": "Apple",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "id": "gone",
+      "name": "Google One",
+      "plan": "2 TB",
+      "kind": "subscription",
+      "category": "Storage",
+      "price": 99.99,
+      "currency": "USD",
+      "cycle": "yearly",
+      "next_renewal": "2027-03-02",
+      "next_estimated": true,
+      "payment": "Google Play",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "id": "duo",
+      "name": "Duolingo",
+      "plan": "Super",
+      "kind": "subscription",
+      "category": "Learning",
+      "price": 59.99,
+      "currency": "USD",
+      "cycle": "yearly",
+      "next_renewal": "2027-05-18",
+      "next_estimated": true,
+      "payment": "Apple",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "id": "headspace",
+      "name": "Headspace",
+      "plan": "Annual",
+      "kind": "subscription",
+      "category": "Fitness",
+      "price": 69.99,
+      "currency": "USD",
+      "cycle": "yearly",
+      "next_renewal": "2026-12-20",
+      "next_estimated": false,
+      "payment": "Apple",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "renewal_notice"
+      }
+    },
+    {
+      "name": "1Password",
+      "plan": "Families",
+      "kind": "subscription",
+      "category": "Security",
+      "price": 59.88,
+      "currency": "USD",
+      "cycle": "yearly",
+      "next_renewal": "2027-06-04",
+      "next_estimated": true,
+      "payment": "Visa ••4242",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "name": "Notion",
+      "plan": "Plus",
+      "kind": "subscription",
+      "category": "Work tools",
+      "price": 12,
+      "currency": "USD",
+      "cycle": "monthly",
+      "next_renewal": "2026-12-23",
+      "next_estimated": true,
+      "payment": "Visa ••4242",
+      "account": "work",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "plan": "Professional",
+      "kind": "subscription",
+      "category": "Work tools",
+      "price": 16,
+      "currency": "USD",
+      "cycle": "monthly",
+      "next_renewal": "2026-12-26",
+      "next_estimated": true,
+      "payment": "Visa ••4242",
+      "account": "work",
+      "status": "failing",
+      "evidence": {
+        "tier": "failure_notice"
+      }
+    },
+    {
+      "id": "masterclass",
+      "name": "MasterClass",
+      "plan": "Trial",
+      "kind": "subscription",
+      "category": "Learning",
+      "price": 120,
+      "currency": "USD",
+      "cycle": "yearly",
+      "next_renewal": "2026-12-12",
+      "next_estimated": false,
+      "payment": "Visa ••4242",
+      "account": "personal",
+      "status": "trial",
+      "evidence": {
+        "tier": "renewal_notice"
+      }
+    },
+    {
+      "name": "Lingoda",
+      "plan": null,
+      "kind": "subscription",
+      "category": "Learning",
+      "price": 14.99,
+      "currency": "EUR",
+      "cycle": "monthly",
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "name": "AWS",
+      "plan": "Side project",
+      "kind": "usage",
+      "category": "Cloud",
+      "price": 23.41,
+      "currency": "USD",
+      "cycle": "monthly",
+      "history": [
+        23.41,
+        18.02,
+        31.77,
+        12.5
+      ],
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "name": "Internet",
+      "plan": "Fiber 1 Gig",
+      "kind": "bill",
+      "category": "Phone & internet",
+      "price": 80,
+      "currency": "USD",
+      "cycle": "monthly",
+      "next_renewal": "2026-12-18",
+      "next_estimated": true,
+      "account": "personal",
+      "status": "active",
+      "evidence": {
+        "tier": "receipt"
+      }
+    },
+    {
+      "name": "HelloFresh",
+      "plan": "3 meals a week",
+      "kind": "subscription",
+      "category": "Food",
+      "price": 74.97,
+      "currency": "USD",
+      "cycle": "weekly",
+      "account": "personal",
+      "status": "ended",
+      "evidence": {
+        "tier": "receipt"
+      }
+    }
+  ],
+  "flags": [
+    {
+      "type": "trial",
+      "item": "masterclass",
+      "title": "MasterClass trial turns paid in 5 days",
+      "detail": "$120 for the year on Dec 12 unless you cancel."
+    },
+    {
+      "type": "renews_soon",
+      "item": "nyt",
+      "title": "New York Times renews this month",
+      "detail": "$325 for the year on Dec 28."
+    },
+    {
+      "type": "paying_twice",
+      "item": "chat-2",
+      "title": "Two AI chat plans",
+      "detail": "ChatGPT Plus and Claude Pro, $20 a month each."
+    },
+    {
+      "type": "paying_twice",
+      "item": "gone",
+      "title": "Two 2 TB cloud storage plans",
+      "detail": "iCloud+ at $9.99 a month and Google One at $99.99 a year."
+    },
+    {
+      "type": "price_up",
+      "item": "netflix",
+      "title": "Netflix went up",
+      "detail": "From $15.49 to $17.99 a month in October."
+    },
+    {
+      "type": "failing",
+      "item": "figma",
+      "title": "Figma payment failed",
+      "detail": "Declined on Dec 3; Figma will retry on Dec 10."
+    },
+    {
+      "type": "forgotten",
+      "item": "duo",
+      "title": "Duolingo may be forgotten",
+      "detail": "$59.99 a year, and no other email from Duolingo since August. A guess from email alone."
+    }
+  ],
+  "not_counted": [
+    {
+      "name": "Amazon order",
+      "reason": "one-off purchase"
+    },
+    {
+      "name": "Uber One",
+      "reason": "free trial ended in June, no charge seen"
+    }
+  ]
+}
