@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-07T20:37:46.790Z",
+  "generatedAt": "2026-12-07T20:39:09.709Z",
   "categories": [
     {
       "id": "work",
@@ -60,17 +60,17 @@
       "name": "subscription-finder",
       "description": "Find every subscription someone pays for by reading their email (Gmail or Outlook), and show it as a one-page visual in the side panel: what they pay a month and a year, what needs a look (renewing soon, price went up, paying twice, payment failing, trial about to convert, probably forgotten), what renews in the next 30 days, and every plan with its price, cycle and the receipt it came from. Usage-based bills and recurring bills such as rent or utilities are kept apart from the total. Use for 'what subscriptions am I paying for', 'audit my subscriptions', 'what am I spending every month', 'find recurring charges in my email', 'am I paying for anything twice'. Read-only: never cancels, unsubscribes, replies or archives. Not for one-off purchases, package tracking, or bookkeeping from bank or card data.",
       "category": "work",
-      "version": "0.1.0",
-      "commit": "4b49a7a5ded290d40fc5ced1727289fb6f48037e",
+      "version": "0.1.1",
+      "commit": "75ab534994d9ec5a3f11d4cb8097558c64b9cc29",
       "creator": "sebyak",
       "contributors": [
         "sebyak"
       ],
       "metadata": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "kay-model-tier": "medium"
       },
-      "digest": "sha256:5df714217446b46fe4240de5342643cd3da8134a9fde490183aa28a2d815183f"
+      "digest": "sha256:5b9cd4b5bf460403d85b7b5ce3a8a69e655f7f972714abed88848513c3055b61"
     },
     {
       "path": "year-in-review",
@@ -190,6 +190,6 @@
       "digest": "sha256:488b36e6ae265ca89236110d29f8fc33bac5990f973faa58c0a2861e4fe78aa2"
     }
   ],
-  "sequence": 22,
+  "sequence": 23,
   "yanked": []
 }

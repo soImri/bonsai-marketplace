@@ -278,7 +278,7 @@
     },
     {
       "name": "Lingoda",
-      "plan": null,
+      "plan": "Group classes",
       "kind": "subscription",
       "category": "Learning",
       "price": 14.99,
@@ -288,7 +288,9 @@
       "status": "active",
       "evidence": {
         "tier": "receipt"
-      }
+      },
+      "next_renewal": "2027-01-03",
+      "next_estimated": true
     },
     {
       "name": "AWS",
