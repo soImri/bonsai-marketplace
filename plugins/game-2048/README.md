@@ -1,4 +1,4 @@
-# Day 7 of 15 Days of Yakmas: 2048 (with Watch AI)
+# 2048 (with Watch AI)
 
 The classic sliding-tile puzzle inside Bonsai, plus a button that plays it for you.
 
