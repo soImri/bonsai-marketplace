@@ -1,0 +1,53 @@
+{
+    "protocol": "kay.plugin.v1",
+    "id": "com.yaklabs.game-2048",
+    "namespace": "game2048",
+    "displayName": "2048",
+    "description": "The classic 2048 sliding-tile game inside Bonsai, with a Watch AI button that plays it for you on a local expectimax solver (1×, 4× or max speed; press any key to take over). Opens from the left rail. Just for fun: it reads nothing, sends nothing and has no tools. 2048 by Gabriele Cirulli (MIT).",
+    "version": "0.1.0",
+    "icon": "./assets/icon.svg",
+    "compatibility": {
+        "sdk": ">=0.55.22 <1.0.0"
+    },
+    "targets": {
+        "kay": {
+            "ui": {
+                "contributes": {
+                    "railEntries": [
+                        {
+                            "id": "game-2048",
+                            "title": "2048",
+                            "icon": "./assets/rail.svg",
+                            "page": "game2048.page",
+                            "order": 50
+                        }
+                    ],
+                    "pages": [
+                        {
+                            "id": "game2048.page"
+                        }
+                    ],
+                    "apps": [
+                        {
+                            "localId": "page",
+                            "displayName": "2048",
+                            "description": "Play 2048: arrow keys or WASD (or swipe) slide the tiles, N starts a new game, U undoes. Watch AI plays it for you on a local solver; any key takes control back.",
+                            "icon": "./assets/rail.svg",
+                            "runtime": "kay.react-app.v1",
+                            "sdk": {
+                                "range": "^1.49.0"
+                            },
+                            "entrypoint": {
+                                "module": "./ui.tsx",
+                                "export": "Game2048App"
+                            },
+                            "assets": [
+                                "./assets/rail.svg"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

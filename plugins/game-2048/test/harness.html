@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2048 test harness (not shipped)</title>
+<style>html,body{margin:0;height:100%;background:#faf8ef}@media (prefers-color-scheme: dark){html,body{background:#16151c}}#game{position:fixed;inset:0}</style>
+</head>
+<body>
+<div id="game"></div>
+<script src="../src/engine.js"></script>
+<script src="../src/game.js"></script>
+<script>
+  // Test-only: exposes the game's debug handle. The shipped ui.tsx and game-2048.html never do this.
+  // ?theme=dark|light forces a look; ?noworker=1 forces the main-thread solver.
+  var q = new URLSearchParams(location.search);
+  window.__g2048 = mount2048(document.getElementById('game'), {
+    keyTarget: window, theme: q.get('theme') || undefined, noWorker: q.get('noworker') === '1'
+  }).debug;
+</script>
+</body>
+</html>
