@@ -31,6 +31,10 @@
     {
       "path": "product-preview",
       "category": "create"
+    },
+    {
+      "path": "subscription-finder",
+      "category": "work"
     }
   ],
   "plugins": [
