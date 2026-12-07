@@ -284,7 +284,8 @@ function dropWorker() {
 function startWorker() {
   if (opts.noWorker || typeof Worker === 'undefined' || typeof Blob === 'undefined' || !(typeof URL !== 'undefined' && URL.createObjectURL)) return;
   try {
-    const code = '"use strict";const S=(' + g2048Solver.toString() + ')();' +
+    const code = '"use strict";var __name=function(f){return f};const S=(' + g2048Solver.toString() + ')();' +
+      'for(var i=0;i<3;i++)S.chooseMove([8738,4369,12337,4113],{budgetMs:15});' + // warm the JIT before the first real move
       'onmessage=function(e){var m=e.data;postMessage({id:m.id,res:S.chooseMove(m.rows,m.o)})};postMessage({ready:true});';
     workerURL = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
     worker = new Worker(workerURL);

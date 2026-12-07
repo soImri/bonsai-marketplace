@@ -3,7 +3,7 @@
 // Usage: node test/run.mjs [games=20] [budgetMs=30] [seed0=1] [capTile=Infinity]
 // capTile stops a game at its first tile of that size (the solver is strong enough that a full game
 // can run for tens of thousands of moves); the default plays every game to the end.
-// Games run in parallel worker threads (one per core, max 8). Not shipped.
+// Games run in parallel worker threads (up to 4, so timings stay honest). Not shipped.
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
@@ -140,7 +140,7 @@ console.log(`rules and solver sanity: ${n} checks passed`);
 
 /* ── full games ── */
 const nGames = Number(process.argv[2] || 20), budgetMs = Number(process.argv[3] || 30), seed0 = Number(process.argv[4] || 1), capTile = Number(process.argv[5] || Infinity);
-const nWorkers = Math.max(1, Math.min(8, os.cpus().length - 1, nGames));
+const nWorkers = Math.max(1, Math.min(4, os.cpus().length - 1, nGames));
 const results = [];
 await new Promise((resolve, reject) => {
   let live = nWorkers;
