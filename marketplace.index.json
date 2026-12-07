@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-07T14:30:50.381Z",
+  "generatedAt": "2026-12-07T14:31:08.173Z",
   "categories": [
     {
       "id": "work",
@@ -152,8 +152,27 @@
       ],
       "metadata": {},
       "digest": "sha256:ed0da8ab7a15e3affa7ea332a00fe06876981d3225fbc78c00a2d14d0641271b"
+    },
+    {
+      "path": "yakword",
+      "id": "com.yaklabs.yakword",
+      "displayName": "Yakword",
+      "description": "A daily five-letter word game inside Bonsai: six guesses, green for the right letter in the right place, yellow for the right letter elsewhere. One new word a day, the same for everyone, with your streak and stats kept on this computer, plus unlimited practice. Opens from the left rail. Just for fun: it reads nothing, sends nothing and has no tools.",
+      "category": "fun",
+      "version": "0.1.0",
+      "sdk": ">=0.55.22 <1.0.0",
+      "targets": [
+        "ui"
+      ],
+      "commit": "5b2e4a8d2dfc16a113dac704e605a984c1195ce2",
+      "creator": "sebyak",
+      "contributors": [
+        "sebyak"
+      ],
+      "metadata": {},
+      "digest": "sha256:488b36e6ae265ca89236110d29f8fc33bac5990f973faa58c0a2861e4fe78aa2"
     }
   ],
-  "sequence": 20,
+  "sequence": 21,
   "yanked": []
 }

@@ -1,0 +1,53 @@
+{
+    "protocol": "kay.plugin.v1",
+    "id": "com.yaklabs.yakword",
+    "namespace": "yakword",
+    "displayName": "Yakword",
+    "description": "A daily five-letter word game inside Bonsai: six guesses, green for the right letter in the right place, yellow for the right letter elsewhere. One new word a day, the same for everyone, with your streak and stats kept on this computer, plus unlimited practice. Opens from the left rail. Just for fun: it reads nothing, sends nothing and has no tools.",
+    "version": "0.1.0",
+    "icon": "./assets/icon.svg",
+    "compatibility": {
+        "sdk": ">=0.55.22 <1.0.0"
+    },
+    "targets": {
+        "kay": {
+            "ui": {
+                "contributes": {
+                    "railEntries": [
+                        {
+                            "id": "yakword",
+                            "title": "Yakword",
+                            "icon": "./assets/rail.svg",
+                            "page": "yakword.page",
+                            "order": 51
+                        }
+                    ],
+                    "pages": [
+                        {
+                            "id": "yakword.page"
+                        }
+                    ],
+                    "apps": [
+                        {
+                            "localId": "page",
+                            "displayName": "Yakword",
+                            "description": "Play Yakword: type or tap letters, Enter to guess, Backspace to delete. A new word every day; Practice mode for unlimited words.",
+                            "icon": "./assets/rail.svg",
+                            "runtime": "kay.react-app.v1",
+                            "sdk": {
+                                "range": "^1.49.0"
+                            },
+                            "entrypoint": {
+                                "module": "./ui.tsx",
+                                "export": "YakwordApp"
+                            },
+                            "assets": [
+                                "./assets/rail.svg"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
