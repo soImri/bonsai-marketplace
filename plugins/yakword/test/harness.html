@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yakword test harness (not shipped)</title>
+<style>html,body{margin:0;height:100%;background:#12121a}@media (prefers-color-scheme: light){html,body{background:#fbfaf6}}#yakword{position:fixed;inset:0}</style>
+</head>
+<body>
+<div id="yakword"></div>
+<script src="../src/words.js"></script>
+<script src="../src/game.js"></script>
+<script>
+  // Test-only: exposes the game's debug handle and lets the URL pick "today" (?day=YYYY-MM-DD) and the theme (?theme=light).
+  const q = new URLSearchParams(location.search);
+  const opts = { keyTarget: window, skipHelp: q.has('nohelp') };
+  if (q.get('theme')) opts.theme = q.get('theme');
+  if (q.get('day')) { const [y, m, d] = q.get('day').split('-').map(Number); opts.now = () => new Date(y, m - 1, d, 12, 0, 0); }
+  window.__yw = mountYakword(document.getElementById('yakword'), opts).debug;
+</script>
+</body>
+</html>
