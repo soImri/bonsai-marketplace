@@ -304,11 +304,13 @@ def render(share):
         biggest = sorted(soon, key=lambda x: -(in_base(x[1]) or 0))[:5]
         lines = []
         for d, i in sorted(biggest, key=lambda x: x[0]):
-            when = "today" if d == TODAY else "tomorrow" if d == TODAY + dt.timedelta(days=1) else f"in {(d - TODAY).days} days"
+            est = "about " if i.get("next_estimated") else ""
+            n_days = (d - TODAY).days
+            when = (f"{est}today" if n_days == 0 else f"{est}tomorrow" if n_days == 1 else f"in {est}{n_days} days")
+            est = ""
             p = num(i.get("price"), "price")
             cur = i.get("currency") or BASE
             amount = "—" if p is None else (bucket(p, cur) if share else money(p, cur))
-            est = "about " if i.get("next_estimated") else ""
             lines.append(f'<div class="due"><span class="d">{esc(fmt_day(d))}</span><span class="n">{esc(i.get("name"))}'
                          f'<small>{esc(i.get("plan") or "")}{" · " if i.get("plan") else ""}{esc(est + when)}</small></span>'
                          f'<span class="amt">{esc(amount)}</span></div>')

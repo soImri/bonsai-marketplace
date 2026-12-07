@@ -2,7 +2,7 @@
 name: subscription-finder
 description: "Find every subscription someone pays for by reading their email (Gmail or Outlook), and show it as a one-page visual in the side panel: what they pay a month and a year, what needs a look (renewing soon, price went up, paying twice, payment failing, trial about to convert, probably forgotten), what renews in the next 30 days, and every plan with its price, cycle and the receipt it came from. Usage-based bills and recurring bills such as rent or utilities are kept apart from the total. Use for 'what subscriptions am I paying for', 'audit my subscriptions', 'what am I spending every month', 'find recurring charges in my email', 'am I paying for anything twice'. Read-only: never cancels, unsubscribes, replies or archives. Not for one-off purchases, package tracking, or bookkeeping from bank or card data."
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   kay-model-tier: medium
 ---
 
