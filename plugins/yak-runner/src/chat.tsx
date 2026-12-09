@@ -26,9 +26,11 @@ const CROP_HEIGHT = 50;
 const SCORE_LEFT = 84;
 const MOTION = "var(--kay-duration-slow, 300ms) var(--kay-ease-out, ease-out)";
 
+// Bonsai's chat state, typed by hand (the app has no SDK types): a shape change
+// reads as "not working" instead of crashing the row in every chat.
 const isRunning = (slice: {
-  readonly agentState: { readonly run: { readonly status: string } };
-}): boolean => slice.agentState.run.status === "running";
+  readonly agentState?: { readonly run?: { readonly status?: string } };
+}): boolean => slice.agentState?.run?.status === "running";
 
 function readInk(): string {
   return getComputedStyle(document.documentElement)

@@ -4,7 +4,7 @@ The endless runner from the offline page, with Yako in the lead, for the wait wh
 
 Once a turn has been working for fifteen seconds, Yako stands at the foot of the chat, where the answer will land. Click him, or focus him and press Space, and the strip opens into the game: Space or the up arrow jumps, the down arrow ducks, M or the speaker mutes. When the reply lands, a run in progress pauses and folds to Yako with its score until the next message; a Yako who was only waiting leaves. Keys reach the game only while it has focus, so Space in the message box still dictates.
 
-Every sprite is drawn in code (shapes rasterized onto a pixel grid), so there are no image files. It needs a Bonsai with the chat's tail spot (`registerTranscriptTail`); on an older Bonsai it shows nothing. It reads nothing, sends nothing and has no tools; the best score and the mute stay in this window's local storage.
+Every sprite is drawn in code (shapes rasterized onto a pixel grid), so there are no image files. It needs a Bonsai with the chat's tail spot (`registerTranscriptTail`); on an older Bonsai it shows nothing. It only reads whether Bonsai is working, sends nothing and has no tools; the best score and the mute stay in this window's local storage.
 
 ## Working on it
 
