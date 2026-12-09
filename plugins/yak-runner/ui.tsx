@@ -363,6 +363,8 @@ const lerpColor = (a, b, t) => { const pa = [1, 3, 5].map((i) => parseInt(a.slic
 const roundRect = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
 function draw() {
   ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H);
+  // A light ink means a dark surface: the far scenery sits back, as at night.
+  const dim = /^#[0-9a-f]{6}$/i.test(ink) && parseInt(ink.slice(1, 3), 16) + parseInt(ink.slice(3, 5), 16) + parseInt(ink.slice(5, 7), 16) > 384 ? 0.45 : 1;
   if (night > 0.01) {
     ctx.fillStyle = 'rgba(22, 22, 36, ' + night * 0.96 + ')'; roundRect(0, 0, W, H, 16); ctx.fill();
     ctx.globalAlpha = night;
@@ -374,10 +376,10 @@ function draw() {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, edge, H); ctx.clip();
   for (let layer = 0; layer < 2; layer++) {
     const m = S.mountains[layer], off = ((mountainOffset * (layer ? 1.6 : 1)) % m.w);
-    ctx.globalAlpha = (layer ? 1 : 0.6) * (1 - night * 0.55) * reveal;
+    ctx.globalAlpha = (layer ? 1 : 0.6) * (1 - night * 0.55) * dim * reveal;
     for (let x = -off; x < W; x += m.w) ctx.drawImage(m.cv, Math.round(x), FLOOR - m.h + 1 + (layer ? 4 : 0));
   }
-  ctx.globalAlpha = (1 - night * 0.6) * reveal;
+  ctx.globalAlpha = (1 - night * 0.6) * dim * reveal;
   for (const c of clouds) ctx.drawImage(c.s.cv, Math.round(c.x), Math.round(c.y));
   ctx.globalAlpha = 1;
   const lineColor = lerpColor(ink, '#e9e1d2', night);
