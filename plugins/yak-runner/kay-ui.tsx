@@ -1195,10 +1195,7 @@ export function createYakRunner(
     clearBlink();
     if (audio?.state === "running") void audio.suspend();
     folded = true;
-    // The folded strip shows only the ground row: a Yako caught mid-jump
-    // lands, or the score would sit beside empty ground.
-    yako.y = 0;
-    yako.vy = 0;
+    // The Down key's release no longer reaches a blurred canvas.
     yako.ducking = false;
     // The reply is here: the keyboard goes back to the person, so Space and
     // the arrows stop reaching a game drawn as a one-line score.
@@ -1539,10 +1536,14 @@ export function createYakRunner(
     const ink = cachedInkHex;
     const dim = cachedInkDim;
     if (folded) {
+      // Only the ground row shows: Yako is drawn standing on it even when the
+      // fold caught him mid-jump, and his jump goes on where it was when the
+      // game opens again, so he still clears what he was jumping over.
       ctx.fillStyle = ink;
       ctx.fillRect(0, FLOOR, YAKO_X + 60, 1);
-      const sp = yakoSprite();
-      ctx.drawImage(sp.cv, YAKO_X, Math.round(FLOOR - sp.h + yako.y));
+      const sp =
+        mode === "idle" || mode === "over" ? yakoSprite() : ensurePlaySprites().runA;
+      ctx.drawImage(sp.cv, YAKO_X, FLOOR - sp.h);
       return;
     }
     if (mode === "idle" && reveal < 0.02) {
@@ -1759,9 +1760,10 @@ export function createYakRunner(
  *  - The run ends: a game in progress or over folds to its score, which stays
  *    until the next send; a Yako who was only waiting leaves.
  *  - A projection that reconnects mid-run keeps the game. A new run starts a
- *    fresh wait, except when the game is open: it stays, and that run's
- *    reply folds it. A run Bonsai starts by itself (a background task
- *    finishing) then cannot throw away a game someone is playing.
+ *    fresh wait, except when a game is open and not over: it stays, and that
+ *    run's reply folds it. A run Bonsai starts by itself (a background task
+ *    finishing) then cannot throw away a game someone is playing, and a
+ *    finished game does not sit open through the next turn.
  */
 
 /** How long a turn works before Yako shows up. A quick answer never sees him. */
@@ -1809,7 +1811,7 @@ export function stepForRun(facts: RunFacts): RunStep {
   if (!live) return { kind: "keep" };
   if (running) {
     if (inRun && (shown === "idle" || shown === "play")) return { kind: "keep" };
-    if (shown === "play") return { kind: "join" };
+    if (shown === "play" && game?.mode !== "over") return { kind: "join" };
     return { kind: "wait" };
   }
   // Seen once already: a reconnect after the reply must not fold a game the
@@ -1980,7 +1982,8 @@ function YakRunnerStrip({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const inkRef = useRef("");
-  const [box, setBox] = useState<{ width: number; shift: number } | undefined>(undefined);
+  // `width: null` is full width, for a host without the rail to measure.
+  const [box, setBox] = useState<{ width: number | null; shift: number } | undefined>(undefined);
   const measured = box !== undefined;
 
   // The strip lines up with the message box: the rail's content edges, less
@@ -1989,8 +1992,14 @@ function YakRunnerStrip({
   // wide as its content, so the rail is measured instead.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    const rail = root?.closest<HTMLElement>(".chat-stream-rail");
-    if (root == null || rail == null) return undefined;
+    if (root == null) return undefined;
+    const rail = root.closest<HTMLElement>(".chat-stream-rail");
+    // Bonsai's rail is not a public contract: without it the strip still plays,
+    // at the width it is given.
+    if (rail == null) {
+      setBox({ width: null, shift: 0 });
+      return undefined;
+    }
     // The pills' row: a strip this wide always starts a line of it, so the
     // shift only cancels the row's inner padding. Measured from the row, not
     // from where the strip sits now, which moves while the rail rearranges.
@@ -2008,13 +2017,21 @@ function YakRunnerStrip({
         row.getBoundingClientRect().left + (parseFloat(getComputedStyle(row).paddingLeft) || 0);
       let taken = 0;
       for (const other of others) {
-        const width = other.getBoundingClientRect().width;
-        if (width > 0) taken += width + gap;
+        // An empty end group still has its inset but no height: not taken.
+        const { width, height } = other.getBoundingClientRect();
+        if (width > 0 && height > 0) taken += width + gap;
       }
-      setBox({
+      const next = {
         width: Math.max(0, Math.floor(right - left - taken - FRAME)),
         shift: Math.round(left - lineStart),
-      });
+      };
+      // The row resizes every frame while the strip opens or folds; only a
+      // real change re-renders.
+      setBox((prev) =>
+        prev !== undefined && prev.width === next.width && prev.shift === next.shift
+          ? prev
+          : next,
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);

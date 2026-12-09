@@ -1187,10 +1187,7 @@ export function createYakRunner(
     clearBlink();
     if (audio?.state === "running") void audio.suspend();
     folded = true;
-    // The folded strip shows only the ground row: a Yako caught mid-jump
-    // lands, or the score would sit beside empty ground.
-    yako.y = 0;
-    yako.vy = 0;
+    // The Down key's release no longer reaches a blurred canvas.
     yako.ducking = false;
     // The reply is here: the keyboard goes back to the person, so Space and
     // the arrows stop reaching a game drawn as a one-line score.
@@ -1531,10 +1528,14 @@ export function createYakRunner(
     const ink = cachedInkHex;
     const dim = cachedInkDim;
     if (folded) {
+      // Only the ground row shows: Yako is drawn standing on it even when the
+      // fold caught him mid-jump, and his jump goes on where it was when the
+      // game opens again, so he still clears what he was jumping over.
       ctx.fillStyle = ink;
       ctx.fillRect(0, FLOOR, YAKO_X + 60, 1);
-      const sp = yakoSprite();
-      ctx.drawImage(sp.cv, YAKO_X, Math.round(FLOOR - sp.h + yako.y));
+      const sp =
+        mode === "idle" || mode === "over" ? yakoSprite() : ensurePlaySprites().runA;
+      ctx.drawImage(sp.cv, YAKO_X, FLOOR - sp.h);
       return;
     }
     if (mode === "idle" && reveal < 0.02) {

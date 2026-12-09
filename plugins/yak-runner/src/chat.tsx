@@ -103,7 +103,8 @@ function YakRunnerStrip({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const inkRef = useRef("");
-  const [box, setBox] = useState<{ width: number; shift: number } | undefined>(undefined);
+  // `width: null` is full width, for a host without the rail to measure.
+  const [box, setBox] = useState<{ width: number | null; shift: number } | undefined>(undefined);
   const measured = box !== undefined;
 
   // The strip lines up with the message box: the rail's content edges, less
@@ -112,8 +113,14 @@ function YakRunnerStrip({
   // wide as its content, so the rail is measured instead.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    const rail = root?.closest<HTMLElement>(".chat-stream-rail");
-    if (root == null || rail == null) return undefined;
+    if (root == null) return undefined;
+    const rail = root.closest<HTMLElement>(".chat-stream-rail");
+    // Bonsai's rail is not a public contract: without it the strip still plays,
+    // at the width it is given.
+    if (rail == null) {
+      setBox({ width: null, shift: 0 });
+      return undefined;
+    }
     // The pills' row: a strip this wide always starts a line of it, so the
     // shift only cancels the row's inner padding. Measured from the row, not
     // from where the strip sits now, which moves while the rail rearranges.
@@ -131,13 +138,21 @@ function YakRunnerStrip({
         row.getBoundingClientRect().left + (parseFloat(getComputedStyle(row).paddingLeft) || 0);
       let taken = 0;
       for (const other of others) {
-        const width = other.getBoundingClientRect().width;
-        if (width > 0) taken += width + gap;
+        // An empty end group still has its inset but no height: not taken.
+        const { width, height } = other.getBoundingClientRect();
+        if (width > 0 && height > 0) taken += width + gap;
       }
-      setBox({
+      const next = {
         width: Math.max(0, Math.floor(right - left - taken - FRAME)),
         shift: Math.round(left - lineStart),
-      });
+      };
+      // The row resizes every frame while the strip opens or folds; only a
+      // real change re-renders.
+      setBox((prev) =>
+        prev !== undefined && prev.width === next.width && prev.shift === next.shift
+          ? prev
+          : next,
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);

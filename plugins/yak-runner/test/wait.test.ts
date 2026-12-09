@@ -51,6 +51,11 @@ test("a game reopened after the reply survives a reconnect and the next run", ()
   assert.deepEqual(stepForRun({ ...reopened, running: true }), { kind: "join" });
 });
 
+test("a finished game does not stay open through the next run", () => {
+  const over = { ...base, shown: "play" as const, game: { ...playing, mode: "over" as const } };
+  assert.deepEqual(stepForRun({ ...over, running: true }), { kind: "wait" });
+});
+
 test("the next run clears a folded score", () => {
   assert.deepEqual(
     stepForRun({ ...base, running: true, shown: "folded", game: playing }),
