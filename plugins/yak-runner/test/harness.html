@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yak Runner test harness (not shipped)</title>
+<style>html,body{margin:0;height:100%;background:#faf7f3}#yak-runner{position:fixed;inset:0}</style>
+</head>
+<body>
+<div id="yak-runner"></div>
+<script src="../src/game.js"></script>
+<script>
+  // Test-only: exposes the game's debug handle. The shipped ui.tsx and yak-runner.html never do this.
+  window.__yakRunner = mountYakRunner(document.getElementById('yak-runner'), { debug: true }).debug;
+  document.getElementById('yak-runner').focus();
+  // ?autoplay starts a run and jumps on a timer, for screenshots and smoke checks.
+  if (location.search.includes('autoplay')) { const g = window.__yakRunner; g.start(); setInterval(() => { if (g.mode === 'play') g.jump(); }, 700); }
+</script>
+</body>
+</html>

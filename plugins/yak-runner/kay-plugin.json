@@ -1,0 +1,53 @@
+{
+    "protocol": "kay.plugin.v1",
+    "id": "com.yaklabs.yak-runner",
+    "namespace": "yak-runner",
+    "displayName": "Yak Runner",
+    "description": "The endless runner from the offline page, with Yako in the lead role: jump the bonsai, duck the birds, run into the night. Opens from the left rail, so it is there whenever Bonsai is busy on something long. Just for fun: it reads nothing, sends nothing and has no tools.",
+    "version": "0.1.0",
+    "icon": "./assets/icon.svg",
+    "compatibility": {
+        "sdk": ">=0.55.22 <1.0.0"
+    },
+    "targets": {
+        "kay": {
+            "ui": {
+                "contributes": {
+                    "railEntries": [
+                        {
+                            "id": "yak-runner",
+                            "title": "Yak Runner",
+                            "icon": "./assets/rail.svg",
+                            "page": "yak-runner.page",
+                            "order": 50
+                        }
+                    ],
+                    "pages": [
+                        {
+                            "id": "yak-runner.page"
+                        }
+                    ],
+                    "apps": [
+                        {
+                            "localId": "page",
+                            "displayName": "Yak Runner",
+                            "description": "Play Yak Runner: space or the up arrow to jump, the down arrow to duck, M to mute, P to pause. Clicking elsewhere in Bonsai pauses the run.",
+                            "icon": "./assets/rail.svg",
+                            "runtime": "kay.react-app.v1",
+                            "sdk": {
+                                "range": "^1.49.0"
+                            },
+                            "entrypoint": {
+                                "module": "./ui.tsx",
+                                "export": "YakRunnerApp"
+                            },
+                            "assets": [
+                                "./assets/rail.svg"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
