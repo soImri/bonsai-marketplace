@@ -6,8 +6,10 @@
  *  - A click or Space starts the game (play).
  *  - The run ends: a game in progress or over folds to its score, which stays
  *    until the next send; a Yako who was only waiting leaves.
- *  - A projection that reconnects mid-run keeps the game; a new send always
- *    starts a fresh wait.
+ *  - A projection that reconnects mid-run keeps the game. A new run starts a
+ *    fresh wait, except when the game is open: it stays, and that run's
+ *    reply folds it. A run Bonsai starts by itself (a background task
+ *    finishing) then cannot throw away a game someone is playing.
  */
 import type { YakRunnerMode } from "./game.ts";
 
@@ -44,6 +46,8 @@ export type RunStep =
   | { readonly kind: "keep" }
   /** A new run: hide whatever the last wait left and start the clock. */
   | { readonly kind: "wait" }
+  /** A new run while the game is open: it stays, and this run's end folds it. */
+  | { readonly kind: "join" }
   /** The run ended with a game started: fold it to its score. */
   | { readonly kind: "fold"; readonly score: number; readonly hi: number }
   /** The run ended with Yako only waiting: he leaves. */
@@ -54,6 +58,7 @@ export function stepForRun(facts: RunFacts): RunStep {
   if (!live) return { kind: "keep" };
   if (running) {
     if (inRun && (shown === "idle" || shown === "play")) return { kind: "keep" };
+    if (shown === "play") return { kind: "join" };
     return { kind: "wait" };
   }
   // Seen once already: a reconnect after the reply must not fold a game the

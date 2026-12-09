@@ -1,14 +1,14 @@
 /**
- * Yak Runner while you wait: a row at the foot of the chat, under the live
- * turn. Once a turn has worked for WAIT_MS, Yako stands where the reply will
- * land; a click or Space opens the row into the runner. When the reply lands a
- * game in progress pauses and folds to Yako with the score until the next
- * send; a Yako who was only waiting leaves.
+ * Yak Runner while you wait: a strip just above the message box. Once a turn
+ * has worked for WAIT_MS, Yako stands there; a click or Space opens the strip
+ * into the runner. When the reply lands a game in progress pauses and folds to
+ * Yako with the score until the next send; a Yako who was only waiting leaves.
  *
- * Keys reach the game only while its canvas has focus, and the canvas lets go
- * of focus when the row folds, so Space in the message box still dictates.
+ * Keys reach the game only while its canvas has focus. The game pauses when
+ * the canvas loses it, and the canvas lets go of focus when the strip folds,
+ * so Space in the message box still dictates.
  */
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ComponentType } from "react";
 import {
   useSessionProjectionSync,
@@ -24,10 +24,12 @@ const CROP_TOP = 84;
 const CROP_HEIGHT = 50;
 /** Where the folded score starts: just right of Yako. */
 const SCORE_LEFT = 84;
+/** The strip's 2px frame on each side. */
+const FRAME = 4;
 const MOTION = "var(--kay-duration-slow, 300ms) var(--kay-ease-out, ease-out)";
 
 // Bonsai's chat state, typed by hand (the app has no SDK types): a shape change
-// reads as "not working" instead of crashing the row in every chat.
+// reads as "not working" instead of crashing the strip in every chat.
 const isRunning = (slice: {
   readonly agentState?: { readonly run?: { readonly status?: string } };
 }): boolean => slice.agentState?.run?.status === "running";
@@ -74,7 +76,9 @@ export function YakRunnerWait({
       const timer = setTimeout(() => store.set({ kind: "idle" }), WAIT_MS);
       return () => clearTimeout(timer);
     }
-    if (step.kind === "fold") {
+    if (step.kind === "join") {
+      store.setInRun(true);
+    } else if (step.kind === "fold") {
       store.setInRun(false);
       game?.fold();
       store.set({ kind: "folded", score: step.score, hi: step.hi });
@@ -86,10 +90,10 @@ export function YakRunnerWait({
   }, [store, running, live]);
 
   if (phase.kind === "hidden") return null;
-  return <YakRunnerRow store={store} phase={phase} />;
+  return <YakRunnerStrip store={store} phase={phase} />;
 }
 
-function YakRunnerRow({
+function YakRunnerStrip({
   store,
   phase,
 }: {
@@ -97,11 +101,55 @@ function YakRunnerRow({
   readonly phase: Exclude<Phase, { kind: "hidden" }>;
 }): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const inkRef = useRef("");
+  const [box, setBox] = useState<{ width: number; shift: number } | undefined>(undefined);
+  const measured = box !== undefined;
+
+  // The strip lines up with the message box: the rail's content edges, less
+  // whatever else shares its line (the Aside pill at the far end), so nothing
+  // is pushed past the message box. The item the strip sits in is only as
+  // wide as its content, so the rail is measured instead.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const rail = root?.closest<HTMLElement>(".chat-stream-rail");
+    if (root == null || rail == null) return undefined;
+    // The pills' row: a strip this wide always starts a line of it, so the
+    // shift only cancels the row's inner padding. Measured from the row, not
+    // from where the strip sits now, which moves while the rail rearranges.
+    const row = root.closest<HTMLElement>(".pinned-info-row") ?? root.parentElement ?? root;
+    const others = Array.from(rail.children).filter(
+      (child): child is HTMLElement => child instanceof HTMLElement && !child.contains(root),
+    );
+    const measure = () => {
+      const railBox = rail.getBoundingClientRect();
+      const css = getComputedStyle(rail);
+      const gap = parseFloat(css.columnGap) || 0;
+      const left = railBox.left + (parseFloat(css.paddingLeft) || 0);
+      const right = railBox.right - (parseFloat(css.paddingRight) || 0);
+      const lineStart =
+        row.getBoundingClientRect().left + (parseFloat(getComputedStyle(row).paddingLeft) || 0);
+      let taken = 0;
+      for (const other of others) {
+        const width = other.getBoundingClientRect().width;
+        if (width > 0) taken += width + gap;
+      }
+      setBox({
+        width: Math.max(0, Math.floor(right - left - taken - FRAME)),
+        shift: Math.round(left - lineStart),
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail);
+    observer.observe(row);
+    for (const other of others) observer.observe(other);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (canvas === null) return undefined;
+    if (canvas === null || !measured) return undefined;
     // The theme's ink, read once and again only when the theme changes: the
     // game asks for it every frame, and computed style is not a per-frame read.
     inkRef.current = readInk();
@@ -111,7 +159,7 @@ function YakRunnerRow({
       onUnfold: () => store.set({ kind: "play" }),
     });
     store.attach(game);
-    // Remounted on a folded row (the chat was rebuilt): draw it folded too.
+    // Remounted on a folded strip (the chat was rebuilt): draw it folded too.
     if (store.phase.kind === "folded") game.fold();
     const themeObserver = new MutationObserver(() => {
       inkRef.current = readInk();
@@ -126,7 +174,7 @@ function YakRunnerRow({
       game.destroy();
       store.detach(game);
     };
-  }, [store]);
+  }, [store, measured]);
 
   const open = phase.kind === "play";
   const folded = phase.kind === "folded";
@@ -134,11 +182,13 @@ function YakRunnerRow({
 
   return (
     <div
+      ref={rootRef}
       data-yak-runner={phase.kind}
       onPointerDownCapture={folded ? () => store.game?.resume() : undefined}
       style={{
         position: "relative",
-        width: "100%",
+        width: box?.width ?? "100%",
+        marginLeft: box?.shift ?? 0,
         minWidth: 0,
         overflow: "hidden",
         boxSizing: "content-box",
@@ -146,7 +196,8 @@ function YakRunnerRow({
         // Open, the strip sits in a 2px stroked rounded frame.
         border: `2px solid ${open ? "var(--kay-color-border-focus)" : "transparent"}`,
         borderRadius: 16,
-        marginBottom: folded ? 8 : 0,
+        // Clear of the message box's top edge in every state.
+        marginBottom: 8,
         cursor: "pointer",
         transition: still
           ? "none"
@@ -195,24 +246,25 @@ function YakRunnerRow({
   );
 }
 
-interface TranscriptTailSlots {
-  readonly registerTranscriptTail?: (
-    descriptor: { readonly id: string; readonly order?: number },
+interface PinnedInfoSlots {
+  readonly registerPinnedInfo?: (
+    descriptor: { readonly id: string; readonly order?: number; readonly side?: "start" | "end" },
     component: ComponentType<{ readonly sessionId: string }>,
   ) => { dispose(): void };
 }
 
 /**
- * Bonsai calls this when the app is turned on; turning it off disposes it. A
- * Bonsai too old to have the chat's tail spot shows nothing.
+ * Bonsai calls this when the app is turned on; turning it off disposes it. The
+ * strip goes last on the start of the rail above the message box, after
+ * Bonsai's own pills.
  */
-export default function activate(api: { readonly slots: TranscriptTailSlots }): {
+export default function activate(api: { readonly slots: PinnedInfoSlots }): {
   dispose(): void;
 } {
-  if (api.slots.registerTranscriptTail === undefined)
+  if (api.slots.registerPinnedInfo === undefined)
     return { dispose: () => undefined };
-  return api.slots.registerTranscriptTail(
-    { id: "yak-runner", order: 10 },
+  return api.slots.registerPinnedInfo(
+    { id: "yak-runner", order: 100, side: "start" },
     YakRunnerWait,
   );
 }

@@ -9,7 +9,8 @@
  * hold-to-talk and the arrows never scroll the transcript. Modes:
  *  - idle: Yako alone on a short ground, blinking; a click or Space starts.
  *  - play: the run. The scenery grows out from Yako on the first frames.
- *  - paused: frozen mid-run (the reply arrived); `resume` or a click goes on.
+ *  - paused: frozen mid-run (the reply arrived, or the canvas lost focus);
+ *    `resume`, a click or Space goes on.
  *  - over: the hit pose, GAME OVER and the restart arrow; a click restarts.
  */
 
@@ -1186,6 +1187,11 @@ export function createYakRunner(
     clearBlink();
     if (audio?.state === "running") void audio.suspend();
     folded = true;
+    // The folded strip shows only the ground row: a Yako caught mid-jump
+    // lands, or the score would sit beside empty ground.
+    yako.y = 0;
+    yako.vy = 0;
+    yako.ducking = false;
     // The reply is here: the keyboard goes back to the person, so Space and
     // the arrows stop reaching a game drawn as a one-line score.
     canvas.blur();
@@ -1247,7 +1253,12 @@ export function createYakRunner(
     }
     jump();
   };
-  const onBlur = (): void => setDuck(false);
+  // Clicking the message box or a menu takes the keyboard away: the run
+  // freezes instead of running Yako into the next bonsai unsteered.
+  const onBlur = (): void => {
+    setDuck(false);
+    pause();
+  };
   canvas.addEventListener("keydown", onKeyDown);
   canvas.addEventListener("keyup", onKeyUp);
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -1651,9 +1662,31 @@ export function createYakRunner(
           2,
           textColor,
         );
-        ctx.drawImage(S.restart.cv, Math.round((W - S.restart.w) / 2), 66);
+        ctx.drawImage(
+          restartIn(S.restart, textColor),
+          Math.round((W - S.restart.w) / 2),
+          66,
+        );
       }
     }
+  }
+  // The restart arrow in the theme's ink, so it reads on a dark chat too;
+  // recoloured only when the ink changes.
+  let restartInk = "";
+  let restartCv: HTMLCanvasElement | null = null;
+  function restartIn(sprite: Sprite, ink: string): HTMLCanvasElement {
+    if (restartCv !== null && restartInk === ink) return restartCv;
+    const cv = restartCv ?? document.createElement("canvas");
+    cv.width = sprite.cv.width;
+    cv.height = sprite.cv.height;
+    const c = cv.getContext("2d")!;
+    c.drawImage(sprite.cv, 0, 0);
+    c.globalCompositeOperation = "source-in";
+    c.fillStyle = ink;
+    c.fillRect(0, 0, cv.width, cv.height);
+    restartCv = cv;
+    restartInk = ink;
+    return cv;
   }
   function frame(t: number): void {
     raf = 0;

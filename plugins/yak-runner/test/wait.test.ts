@@ -45,8 +45,15 @@ test("the reply folds a started game to its score, and sends a waiting Yako away
   );
 });
 
-test("a game reopened after the reply survives a reconnect and is cleared by the next send", () => {
+test("a game reopened after the reply survives a reconnect and the next run", () => {
   const reopened = { ...base, inRun: false, shown: "play" as const, game: playing };
   assert.deepEqual(stepForRun(reopened), { kind: "keep" });
-  assert.deepEqual(stepForRun({ ...reopened, running: true }), { kind: "wait" });
+  assert.deepEqual(stepForRun({ ...reopened, running: true }), { kind: "join" });
+});
+
+test("the next run clears a folded score", () => {
+  assert.deepEqual(
+    stepForRun({ ...base, running: true, shown: "folded", game: playing }),
+    { kind: "wait" },
+  );
 });
