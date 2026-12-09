@@ -354,7 +354,7 @@ function draw() {
     ctx.fillStyle = 'rgba(22, 22, 36, ' + night * 0.96 + ')'; roundRect(0, 0, W, H, 16); ctx.fill();
     ctx.globalAlpha = night;
     for (const st of stars) { const tw = 0.6 + 0.4 * Math.sin(performance.now() / 500 + st.tw); ctx.fillStyle = 'rgba(244, 227, 161, ' + tw + ')'; ctx.fillRect(Math.round(st.x * W), Math.round(st.y), st.s, st.s); }
-    ctx.drawImage(S.moon.cv, Math.round(W * 0.72), 22); ctx.globalAlpha = 1;
+    ctx.drawImage(S.moon.cv, Math.round(W * 0.58), 40); ctx.globalAlpha = 1;
   }
   // The scenery grows out from Yako on the first jump, like the original's ground reveal.
   const edge = reveal >= 0.999 ? W : YAKO_X + 60 + (W - YAKO_X - 60) * reveal;
