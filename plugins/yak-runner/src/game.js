@@ -29,7 +29,7 @@ styleEl.textContent = [
   '.ykr-root{cursor:pointer;position:relative;width:100%;height:100%;min-height:200px;overflow:hidden;background:transparent;outline:none;',
   'touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box}',
   '.ykr-wrap{position:absolute;inset:0;padding:' + TOP_GAP + 'px 24px 0;box-sizing:border-box;display:flex;align-items:center;justify-content:center}',
-  '.ykr-strip{width:100%;max-width:1200px;position:relative}',
+  '.ykr-strip{width:100%;max-width:1200px;position:relative;border:1px solid var(--kay-color-border,rgba(42,29,20,.14));border-radius:16px;overflow:hidden}',
   '.ykr-game{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:16px}',
 ].join('');
 root.classList.add('ykr-root');
