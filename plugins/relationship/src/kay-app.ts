@@ -2,10 +2,8 @@
  * Relationship's daemon side: scores a message's tone with System One and
  * keeps the meter. Two endpoints:
  *  - `peek` {text}: the heart this draft would earn, only when it is clear.
- *  - `record` {id, text, chat}: a sent message; moves the meter once per id,
- *    and says whether to show the tier: when it changes, with a chat's first
- *    heart, when the message asks about the relationship, and otherwise once
- *    every few sends.
+ *  - `record` {id, text}: a sent message; moves the meter once per id, and
+ *    says whether the tier changed.
  *
  * System One is required. Without the `systemOne.use` grant, or when it cannot
  * answer, nothing counts: the meter stays where it is.
@@ -14,12 +12,10 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
-  asksAboutUs,
   heartFor,
   nextPoints,
   PEEK_MIN_DISTANCE,
   SEND_MIN_DISTANCE,
-  SHOW_TIER_EVERY,
   START_POINTS,
   tierOf,
   TONE_INSTRUCTIONS,
@@ -52,17 +48,13 @@ interface AppApi {
 interface State {
   points: number;
   seen: string[];
-  /** Sends since the tier last showed. */
-  sinceShown: number;
-  /** Chats that have had a heart. */
-  hearted: string[];
 }
 
 interface Recorded {
   readonly heart: Heart;
   readonly points: number;
   readonly tier: number;
-  /** Show the tier with this send. */
+  /** This send changed the tier: show it. */
   readonly show: boolean;
 }
 
@@ -71,7 +63,7 @@ const MAX_TEXT = 2000;
 const MAX_SEEN = 200;
 
 export class Meter {
-  private state: State = { points: START_POINTS, seen: [], sinceShown: 0, hearted: [] };
+  private state: State = { points: START_POINTS, seen: [] };
   private loading: Promise<void> | null = null;
   private saving: Promise<void> = Promise.resolve();
   /** The last few scores by text, so a send right after a peek costs nothing. */
@@ -95,7 +87,6 @@ export class Meter {
   async record(payload: unknown): Promise<Recorded> {
     await this.load();
     const id = (payload as { id?: unknown } | null)?.id;
-    const chat = (payload as { chat?: unknown } | null)?.chat;
     const text = textOf(payload);
     if (typeof id !== "string" || text === null || this.state.seen.includes(id)) {
       return { heart: 0, ...this.view(), show: false };
@@ -110,15 +101,7 @@ export class Meter {
     const before = tierOf(this.state.points);
     const heart = heartFor(tone.score, tone.confidence, SEND_MIN_DISTANCE);
     this.state.points = nextPoints(this.state.points, heart);
-    this.state.sinceShown += 1;
-    const firstHeart = heart !== 0 && typeof chat === "string" && !this.state.hearted.includes(chat);
-    if (firstHeart) this.state.hearted = [...this.state.hearted, chat].slice(-MAX_SEEN);
-    const show =
-      tierOf(this.state.points) !== before ||
-      firstHeart ||
-      asksAboutUs(text) ||
-      this.state.sinceShown >= SHOW_TIER_EVERY;
-    if (show) this.state.sinceShown = 0;
+    const show = tierOf(this.state.points) !== before;
     await this.save();
     return { heart, ...this.view(), show };
   }
@@ -144,8 +127,6 @@ export class Meter {
         const saved = JSON.parse(await readFile(path.join(this.dir, STATE_FILE), "utf8")) as Partial<State>;
         if (typeof saved.points === "number") this.state.points = saved.points;
         if (Array.isArray(saved.seen)) this.state.seen = saved.seen.filter((s) => typeof s === "string");
-        if (typeof saved.sinceShown === "number") this.state.sinceShown = saved.sinceShown;
-        if (Array.isArray(saved.hearted)) this.state.hearted = saved.hearted.filter((s) => typeof s === "string");
       } catch {
         /* none yet: a fresh meter */
       }

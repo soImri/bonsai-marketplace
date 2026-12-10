@@ -34,16 +34,6 @@ export const TIERS = [
   "Hot Together",
 ] as const;
 
-/** Without a change of tier, the tier still shows once every this many sends. */
-export const SHOW_TIER_EVERY = 5;
-
-/** Asking about the relationship shows it. */
-const ASKS = /\b(relationship|do you (still )?(love|like|hate) me|are we (good|ok|okay|cool)|where do we stand)\b/i;
-
-export function asksAboutUs(text: string): boolean {
-  return ASKS.test(text);
-}
-
 export type Heart = -1 | 0 | 1;
 
 export function heartFor(

@@ -2,9 +2,7 @@
  * Relationship in the chat. Nothing shows at rest.
  *  - After a send whose tone is clear, a + or − heart pops at the right end of
  *    the strip above the message box.
- *  - Now and then the tier pops beside it, after the heart: when it changes,
- *    with a chat's first heart, when the message asks about the relationship,
- *    and otherwise once every few sends.
+ *  - A send that changes the tier pops the new tier beside it, after the heart.
  *  - Now and then, a settled draft whose tone is very clear shows the heart
  *    sending it would earn or cost, beside the send button.
  *  - A heart that lands makes a sound.
@@ -128,7 +126,7 @@ function RelationshipPop({ sessionId }: { readonly sessionId: string }): React.J
     return () => clearTimeout(t);
   }, [current]);
 
-  const record = fresh !== null ? <Record key={fresh} sent={fresh} chat={sessionId} /> : null;
+  const record = fresh !== null ? <Record key={fresh} sent={fresh} /> : null;
   if (shown === null) return record;
   const ms = shown.tier === null ? POP_MS : TIER_POP_MS;
   const lag = shown.heart !== 0 && shown.tier !== null ? TIER_LAG_MS : 0;
@@ -157,12 +155,11 @@ function RelationshipPop({ sessionId }: { readonly sessionId: string }): React.J
 }
 
 /** Scores one sent message, once. */
-function Record({ sent, chat }: { readonly sent: string; readonly chat: string }): null {
+function Record({ sent }: { readonly sent: string }): null {
   const [id, ...rest] = sent.split("\u0000") as [string, ...string[]];
   const { data } = useExtensionData<{ heart: Heart; tier: number; show: boolean }>(endpoint("record"), {
     id,
     text: rest.join("\u0000"),
-    chat,
   });
   useEffect(() => {
     if (!data || (data.heart === 0 && !data.show)) return;
